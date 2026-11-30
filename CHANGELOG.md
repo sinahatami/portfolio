@@ -1,3 +1,13 @@
+# [1.5.0](https://github.com/sinahatami/portfolio/compare/v1.4.1...v1.5.0) (2026-11-30)
+
+### Bug Fixes
+
+- **content:** derive years of experience and drop unsourced figures ([d5fb40e](https://github.com/sinahatami/portfolio/commit/d5fb40ef77b8acc2ac42752e6b8b67386b3c0476))
+
+### Features
+
+- **content:** edit site content in Keystatic ([e72c426](https://github.com/sinahatami/portfolio/commit/e72c426c188585c990fd4f87b0293dbe22a6f373))
+
 ## [1.4.1](https://github.com/sinahatami/portfolio/compare/v1.4.0...v1.4.1) (2026-11-30)
 
 ### Bug Fixes
