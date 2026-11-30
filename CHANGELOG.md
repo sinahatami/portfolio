@@ -1,3 +1,9 @@
+## [1.5.1](https://github.com/sinahatami/portfolio/compare/v1.5.0...v1.5.1) (2026-11-30)
+
+### Bug Fixes
+
+- **content:** describe both parts of the master's thesis ([d9cbe2a](https://github.com/sinahatami/portfolio/commit/d9cbe2ad52482f654b8a67a63507c3e1706e0fe1))
+
 # [1.5.0](https://github.com/sinahatami/portfolio/compare/v1.4.1...v1.5.0) (2026-11-30)
 
 ### Bug Fixes
