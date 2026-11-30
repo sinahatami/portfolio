@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: ["main"]
 
+# Read-only by default; the release job asks for the rights it needs.
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     name: Build and Test
@@ -56,3 +60,38 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7
+
+  release:
+    name: Release
+    # Only after every check above has passed, and only for pushes to main.
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # One release at a time: a newer push waits for this one to finish.
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # semantic-release reads the full history and tags
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "yarn"
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Semantic Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx semantic-release
