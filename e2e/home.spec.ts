@@ -163,6 +163,28 @@ test("a missing page names the address and offers ways on", async ({
   await expect(page.getByRole("dialog")).toBeVisible();
 });
 
+test("a missing post gets the 404 page inside one site frame", async ({
+  page,
+}) => {
+  const response = await page.goto("/blog/no-such-post");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "This page doesn't exist"
+  );
+  await expect(page.getByRole("banner")).toHaveCount(1);
+  await expect(page.getByRole("contentinfo")).toHaveCount(1);
+});
+
+test("keeps the content editor closed in production", async ({
+  page,
+  request,
+}) => {
+  const editor = await page.goto("/keystatic");
+  expect(editor?.status()).toBe(404);
+  const api = await request.get("/api/keystatic/tree");
+  expect(api.status()).toBe(404);
+});
+
 test("serves the social image as a PNG", async ({ request }) => {
   const response = await request.get("/og");
   expect(response.status()).toBe(200);

@@ -6,6 +6,15 @@ import { readingMinutes } from "@/lib/text";
 
 const SLUG_PATTERN = /^[a-z0-9-]+$/;
 
+/**
+ * YAML reads an unquoted `2025-01-20` (as the content editor writes it) as a
+ * Date. Either way, keep the ISO day.
+ */
+function isoDate(value: unknown): string {
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  return String(value ?? "");
+}
+
 /** Repository over Markdown files with front matter. */
 export class FileSystemBlogRepository implements BlogRepository {
   constructor(private readonly directory: string) {}
@@ -37,7 +46,7 @@ export class FileSystemBlogRepository implements BlogRepository {
       slug,
       title: String(data["title"] ?? slug),
       description: String(data["description"] ?? ""),
-      date: String(data["date"] ?? ""),
+      date: isoDate(data["date"]),
       tags: Array.isArray(data["tags"]) ? data["tags"].map(String) : [],
       readingMinutes: readingMinutes(content),
       content,

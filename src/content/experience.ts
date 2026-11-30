@@ -1,99 +1,36 @@
+import { z } from "zod";
 import type { Experience } from "@/domain/portfolio";
+import data from "./data/experience.json";
+import {
+  newestFirst,
+  optionalPublicFile,
+  optionalUrl,
+  parseContent,
+  period,
+  slug,
+  text,
+  withoutUndefined,
+} from "./fields";
 
-/** Ordered newest first. */
-export const EXPERIENCE: Experience[] = [
-  {
-    id: "happi-lab",
-    company: "hAppI Lab",
-    url: "https://radoslawniewiadomski.github.io/happilab/members2.html",
-    logo: "/logo/happllab.png",
-    role: "Data Science Researcher (Voluntary)",
-    period: { start: "2026-04", end: "2026-07" },
-    companySummary:
-      "Research group at the University of Genoa focused on human activity recognition.",
-    description:
-      'Collaborated with Professor Radoslaw Niewiadomski on the "Towards Commensal Activities Recognition With Machine Learning" project.',
-    skills: [
-      "Artificial Intelligence",
-      "Machine Learning",
-      "Python",
-      "Deep Learning",
-      "TensorFlow",
-      "OpenCV",
-      "Keras",
-      "PyTorch",
-      "Artificial Neural Networks (ANN)",
-      "Convolutional Neural Networks (CNN)",
-    ],
-  },
-  {
-    id: "widecons",
-    company: "Widecons",
-    url: "https://widecons.com",
-    logo: "/logo/widecons.png",
-    role: "Software Engineer | Data Scientist",
-    period: { start: "2025-11", end: "2026-04" },
-    companySummary:
-      "Innovative startup offering sustainable digital solutions and green technologies.",
-    description:
-      "Engineered digital consulting platforms using React and Node.js, boosting system efficiency. Implemented lean production methodologies that accelerated feature rollouts while integrating complex green energy analytics.",
-    skills: [
-      "React",
-      "Node.js",
-      "Django",
-      "Python",
-      "Machine Learning",
-      "Supervised Learning",
-      "Recommender Systems",
-      "Git",
-      "AWS",
-      "Docker",
-    ],
-  },
-  {
-    id: "iran-eit",
-    company: "Iran EIT",
-    url: "https://en.iraneit.com/",
-    logo: "/logo/iran-eit.png",
-    role: "Full Stack Engineer",
-    period: { start: "2021-06", end: "2022-09" },
-    companySummary:
-      "Leading provider of integrated software for the national insurance industry, serving millions of users.",
-    description:
-      "Architected a scalable Micro-Frontend system across 25+ modules to handle 100K+ daily transactions. Led the Software Architecture Committee to establish design patterns.",
-    skills: [
-      "React",
-      "Next.js",
-      "Micro-Frontends",
-      "Software Architecture",
-      "GraphQL",
-      "Jest",
-      "Jasmine",
-      "Node.js",
-      "Django",
-      "OOP",
-      "Agile",
-      "Git",
-    ],
-  },
-  {
-    id: "bpt-soft",
-    company: "BPT Soft",
-    url: "https://www.bptsoft.com/",
-    logo: "/logo/bpt-soft.png",
-    role: "Full Stack Engineer",
-    period: { start: "2019-05", end: "2021-06" },
-    companySummary:
-      "ERP software specialist developing administrative systems for government and academic sectors.",
-    description:
-      "Delivered 5+ large-scale ERP projects. Optimized legacy codebases to slash load times to under 2 seconds, and mentored 5 developers.",
-    skills: [
-      "Angular",
-      "Performance Optimization",
-      "E2E Testing",
-      "SQL Server",
-      "Jest",
-      "Mentorship",
-    ],
-  },
-];
+const role = z
+  .strictObject({
+    id: slug,
+    company: text,
+    url: optionalUrl,
+    logo: optionalPublicFile,
+    role: text,
+    period,
+    companySummary: text,
+    description: text,
+    skills: z.array(text),
+  })
+  .transform(withoutUndefined);
+
+/** Roles, newest first whatever order the file lists them in. */
+export const EXPERIENCE: Experience[] = newestFirst(
+  parseContent(
+    z.strictObject({ roles: z.array(role) }),
+    data,
+    "experience.json"
+  ).roles
+);

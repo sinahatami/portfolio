@@ -14,12 +14,12 @@ import {
 } from "react";
 import { toast } from "react-toastify";
 import { HOME_SECTIONS } from "@/config/navigation";
-import { PROFILE } from "@/content/profile";
 import {
   buildCommands,
   matchVoiceCommand,
   type AppCommand,
   type CommandEnvironment,
+  type CommandProfile,
 } from "@/lib/commands";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
 
@@ -54,7 +54,16 @@ export function useCommandCenter(): CommandCenterValue {
  * Side effects live in the `CommandEnvironment` built here; the commands
  * themselves are plain data from `lib/commands`.
  */
-export function CommandCenterProvider({ children }: { children: ReactNode }) {
+interface CommandCenterProviderProps {
+  /** What the contact and social commands need, passed from the server. */
+  profile: CommandProfile;
+  children: ReactNode;
+}
+
+export function CommandCenterProvider({
+  profile,
+  children,
+}: CommandCenterProviderProps) {
   const router = useRouter();
   const pathname = usePathname();
   const { resolvedTheme, setTheme } = useTheme();
@@ -119,8 +128,9 @@ export function CommandCenterProvider({ children }: { children: ReactNode }) {
       isListening: speech.listening,
       voiceSupported: speech.supported,
     };
-    return buildCommands(env, { sections: HOME_SECTIONS, profile: PROFILE });
+    return buildCommands(env, { sections: HOME_SECTIONS, profile });
   }, [
+    profile,
     navigate,
     resolvedTheme,
     setTheme,

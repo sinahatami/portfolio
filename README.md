@@ -49,7 +49,7 @@ src/
 │   ├── organisms/       Hero, WovenName, CareerTable, ProjectIndex, SkillsExplorer, ContactForm, CommandPalette…
 │   ├── templates/       SiteShell, PageSection, PageIntro, ArticleLayout, StatusLayout
 │   └── providers/       Theme and command-center context
-├── content/             Typed site content (profile, experience, projects, posts/*.md)
+├── content/             Site content: data/*.json and posts/*.md (edited at /keystatic), loaded and checked with zod
 ├── domain/              Entities and ports (interfaces) shared by every layer
 ├── lib/                 Pure logic: dates, career timeline, headline notes, repo matching, skill evidence, weaving, commands
 ├── server/              Use cases and adapters (GitHub, email, rate limiting, blog, social image)
@@ -79,6 +79,7 @@ src/
 | Command + Factory  | `buildCommands()` registry consumed by the palette and voice control        |
 | Composition root   | `server/container.ts` with lazy singletons                                  |
 | Observer           | `useScrollSpy` over `IntersectionObserver`                                  |
+| Schema validation  | `src/content/*.ts` parse the editor's JSON with zod when the site builds    |
 | Polymorphic slot   | `Button asChild` via Radix `Slot`                                           |
 
 ## Getting started
@@ -99,7 +100,29 @@ RESEND_API_KEY=          # without it, the contact form reports that email is no
 ADMIN_EMAIL=             # inbox for contact messages
 FROM_EMAIL=              # verified sender for notifications
 GOOGLE_VERIFICATION_ID=
+NEXT_PUBLIC_KEYSTATIC_STORAGE= # "github" to edit content on the live site (see below)
 ```
+
+## Editing content
+
+The site's content lives in files, and [Keystatic](https://keystatic.com) edits them at `/keystatic`:
+
+- `src/content/data/*.json`: profile, experience, education, projects, skills and recommendation letters
+- `src/content/posts/*.md`: blog posts
+
+Each module in `src/content/` reads its file and checks it with zod when the site builds. A bad edit fails the build, naming the file and the field, instead of reaching the page. Figures such as years of experience are worked out from these files, not typed in, and roles and degrees sort themselves by date.
+
+**Locally:** run `yarn dev`, open [localhost:3000/keystatic](http://localhost:3000/keystatic), edit and save. Keystatic writes the files; review and commit them like any other change.
+
+**On the live site:** with `NEXT_PUBLIC_KEYSTATIC_STORAGE=github`, the editor signs you in with GitHub and saves each edit as a commit to this repository, which CI checks and Vercel deploys. Only people with write access to the repository can sign in. To set it up once:
+
+1. Add `NEXT_PUBLIC_KEYSTATIC_STORAGE=github` to `.env.local`, run `yarn dev` and open `/keystatic`. Keystatic offers to create a GitHub App for the repository, then writes its settings to `.env`: `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` and `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`.
+2. Add those four and `NEXT_PUBLIC_KEYSTATIC_STORAGE=github` to the Vercel project's environment variables.
+3. In the GitHub App's settings, add `https://sinahatami.vercel.app/api/keystatic/github/oauth/callback` as a callback URL, then redeploy.
+
+Without that variable, `/keystatic` and its API return 404 in production.
+
+Images and PDFs are paths to files in `public/` rather than uploads, because Keystatic names uploaded files after their position in a list and renames them when the list is reordered. To add a logo, put the file in `public/logo/` first, then enter its path. Prettier skips the content files, so the editor's formatting and the format check never disagree.
 
 ## Scripts
 

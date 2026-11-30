@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { FileSystemBlogRepository } from "@/server/blog/file-system-blog-repository";
 
@@ -27,5 +29,17 @@ describe("FileSystemBlogRepository", () => {
 
   it("returns an empty list for a missing directory", () => {
     expect(new FileSystemBlogRepository("/nonexistent").list()).toEqual([]);
+  });
+
+  it("reads an unquoted date as the ISO day", () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), "posts-"));
+    fs.writeFileSync(
+      path.join(directory, "hello.md"),
+      "---\ntitle: Hello\ndate: 2025-01-20\n---\n\nBody.\n"
+    );
+    expect(new FileSystemBlogRepository(directory).list()[0]?.date).toBe(
+      "2025-01-20"
+    );
+    fs.rmSync(directory, { recursive: true });
   });
 });

@@ -2,9 +2,12 @@ import type { Profile } from "@/domain/portfolio";
 import type { SectionLink } from "@/config/navigation";
 import type { AppCommand, CommandEnvironment } from "./types";
 
+/** The profile fields commands use: the email and the social links. */
+export type CommandProfile = Pick<Profile, "email" | "socials">;
+
 interface CommandSources {
   sections: readonly SectionLink[];
-  profile: Profile;
+  profile: CommandProfile;
 }
 
 /** Factory that assembles the full command registry for an environment. */

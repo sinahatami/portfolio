@@ -1,41 +1,37 @@
+import { z } from "zod";
 import type { Education } from "@/domain/portfolio";
+import data from "./data/education.json";
+import {
+  newestFirst,
+  optionalPublicFile,
+  optionalText,
+  optionalUrl,
+  parseContent,
+  period,
+  slug,
+  text,
+  withoutUndefined,
+} from "./fields";
 
-/** Ordered newest first. */
-export const EDUCATION: Education[] = [
-  {
-    id: "unige",
-    school: "University of Genoa",
-    url: "https://unige.it/en/",
-    logo: "/logo/unige.png",
-    degree: "Master of Computer Science",
-    focus: "Data Science & Engineering, Artificial Intelligence",
-    period: { start: "2022-09", end: "2026-07" },
-    thesis: "A Systematic Review of Recommender Systems",
-    coursework: [
-      "Digital Signal & Image Processing",
-      "Machine Learning",
-      "Computer Vision",
-      "Advanced Machine Learning (Deep & Reinforcement Learning)",
-      "Natural Language Processing",
-      "Multi-Agent Systems",
-      "Data Visualization",
-    ],
-  },
-  {
-    id: "bzte",
-    school: "University of Buin Zahra",
-    url: "https://bzte.ac.ir/",
-    logo: "/logo/bzte.png",
-    degree: "Bachelor of Computer Engineering",
-    focus: "Software Engineering",
-    period: { start: "2017-09", end: "2021-06" },
-    coursework: [
-      "Computer Programming",
-      "Data Structures & Algorithms",
-      "Software Architecture",
-      "Database Systems",
-      "Operating Systems",
-      "Computer Networks",
-    ],
-  },
-];
+const degree = z
+  .strictObject({
+    id: slug,
+    school: text,
+    url: optionalUrl,
+    logo: optionalPublicFile,
+    degree: text,
+    focus: text,
+    period,
+    thesis: optionalText,
+    coursework: z.array(text),
+  })
+  .transform(withoutUndefined);
+
+/** Degrees, newest first whatever order the file lists them in. */
+export const EDUCATION: Education[] = newestFirst(
+  parseContent(
+    z.strictObject({ degrees: z.array(degree) }),
+    data,
+    "education.json"
+  ).degrees
+);

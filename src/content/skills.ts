@@ -1,49 +1,16 @@
+import { z } from "zod";
 import type { SkillGroup } from "@/domain/portfolio";
+import data from "./data/skills.json";
+import { parseContent, slug, text } from "./fields";
 
-export const SKILL_GROUPS: SkillGroup[] = [
-  {
-    id: "engineering",
-    title: "Software engineering",
-    skills: [
-      "React",
-      "Next.js",
-      "Angular",
-      "TypeScript",
-      "JavaScript (ES6+)",
-      "HTML5",
-      "CSS3",
-      "Tailwind CSS",
-      "Micro-Frontends",
-      "Node.js",
-      "GraphQL",
-      "Python",
-      "Django",
-      "C#",
-      "ASP.NET",
-      "SQL",
-      "Docker",
-      "AWS",
-    ],
-  },
-  {
-    id: "data-science",
-    title: "Data science & AI",
-    skills: [
-      "Python",
-      "Machine Learning",
-      "Deep Learning",
-      "Computer Vision",
-      "NLP",
-      "TensorFlow",
-      "Keras",
-      "PyTorch",
-      "Scikit-learn",
-      "Pandas",
-      "NumPy",
-      "OpenCV",
-      "MediaPipe",
-      "YOLO",
-      "PySpark",
-    ],
-  },
-];
+const group = z.strictObject({
+  id: slug,
+  title: text,
+  skills: z.array(text),
+});
+
+export const SKILL_GROUPS: SkillGroup[] = parseContent(
+  z.strictObject({ groups: z.array(group) }),
+  data,
+  "skills.json"
+).groups;

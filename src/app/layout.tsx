@@ -3,7 +3,6 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Schibsted_Grotesk } from "next/font/google";
 import type { ReactNode } from "react";
-import { SiteShell } from "@/components/templates/site-shell";
 import { siteEnv } from "@/config/env";
 import { SITE } from "@/config/site";
 import { PROFILE, SKILL_GROUPS } from "@/content";
@@ -83,6 +82,11 @@ const jsonLd = {
   sameAs: PROFILE.socials.map((social) => social.url),
 };
 
+/**
+ * The document every route shares. The site's frame (header, footer,
+ * command palette) is in `(site)/layout.tsx`, so the content editor at
+ * /keystatic gets the page to itself.
+ */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
@@ -106,13 +110,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           id="json-ld"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <SiteShell
-          profile={PROFILE}
-          version={siteEnv.appVersion()}
-          year={new Date().getFullYear()}
-        >
-          {children}
-        </SiteShell>
+        {children}
         {siteEnv.onVercel() ? (
           <>
             <Analytics />

@@ -1,1 +1,6 @@
 README.md
+
+# Written by the content editor (Keystatic) in its own format. Formatting
+# them here would fight it and fail format checks after every save.
+src/content/data/
+src/content/posts/
