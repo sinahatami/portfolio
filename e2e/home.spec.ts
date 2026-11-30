@@ -194,3 +194,26 @@ test("serves every icon the manifest and the page point to", async ({
     expect((await response.body()).byteLength, src).toBeGreaterThan(500);
   }
 });
+
+test("the retired service worker clears caches and removes itself", async ({
+  page,
+}) => {
+  await page.goto("/");
+  // What a returning visitor of the old site still has: a cached page and a
+  // worker registered at /sw.js.
+  await page.evaluate(async () => {
+    const cache = await caches.open("portfolio-v1");
+    await cache.put("/", new Response("old site"));
+    await navigator.serviceWorker.register("/sw.js");
+  });
+
+  await expect
+    .poll(() =>
+      page.evaluate(async () => ({
+        registrations: (await navigator.serviceWorker.getRegistrations())
+          .length,
+        caches: await caches.keys(),
+      }))
+    )
+    .toEqual({ registrations: 0, caches: [] });
+});

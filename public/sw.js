@@ -1,78 +1,27 @@
-const CACHE_NAME = "portfolio-v1";
-const urlsToCache = [
-  "/",
-  //"/manifest.json",
-  "/icons/icon-192x192.png",
-  "/icons/icon-512x512.png",
-];
+/**
+ * Retired service worker. Keep this file.
+ *
+ * Earlier versions of the site registered a cache-first worker at this URL, so
+ * returning visitors kept getting the cached old site. Browsers re-fetch this
+ * script to check for updates; when they find this version, it takes over,
+ * clears every cache, unregisters itself and reloads open tabs from the
+ * network. Deleting the file would leave those visitors on the old worker.
+ */
 
-// Install Service Worker
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(urlsToCache))
-  );
+self.addEventListener("install", () => {
+  self.skipWaiting();
 });
 
-// Activate Service Worker
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME) {
-            return caches.delete(cacheName);
-          }
-        })
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((key) => caches.delete(key)));
+      await self.registration.unregister();
+      const windows = await self.clients.matchAll({ type: "window" });
+      await Promise.allSettled(
+        windows.map((client) => client.navigate(client.url))
       );
-    })
+    })()
   );
 });
-
-// Fetch Strategy: Cache First, Network Fallback
-self.addEventListener("fetch", (event) => {
-  event.respondWith(
-    caches.match(event.request).then((response) => {
-      if (response) {
-        return response;
-      }
-
-      return fetch(event.request).then((response) => {
-        if (!response || response.status !== 200 || response.type !== "basic") {
-          return response;
-        }
-
-        const responseToCache = response.clone();
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(event.request, responseToCache);
-        });
-
-        return response;
-      });
-    })
-  );
-});
-
-// Background Sync for Offline Forms
-self.addEventListener("sync", (event) => {
-  if (event.tag === "contact-form") {
-    event.waitUntil(syncContactForms());
-  }
-});
-
-async function syncContactForms() {
-  const db = await openDatabase();
-  const forms = await db.getAll("contact-forms");
-
-  for (const form of forms) {
-    try {
-      await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form.data),
-      });
-      await db.delete("contact-forms", form.id);
-    } catch (error) {
-      console.error("Sync failed:", error);
-    }
-  }
-}
