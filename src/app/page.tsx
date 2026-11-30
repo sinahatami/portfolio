@@ -14,7 +14,7 @@ import {
   RECOMMENDATIONS,
   SKILL_GROUPS,
 } from "@/content";
-import { buildRouteStops } from "@/lib/career";
+import { buildRouteStops, careerFacts, fillCareerFacts } from "@/lib/career";
 import { toYearMonth } from "@/lib/dates";
 import { attachRepoActivity, unfeaturedRepos } from "@/lib/projects";
 import { resolveProofNotes } from "@/lib/proof";
@@ -49,6 +49,7 @@ export default async function HomePage() {
     <>
       <Hero
         profile={PROFILE}
+        intro={fillCareerFacts(PROFILE.intro, careerFacts(EXPERIENCE, now))}
         notes={resolveProofNotes(PROFILE.proof, RECOMMENDATIONS)}
       />
 

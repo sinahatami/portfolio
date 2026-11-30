@@ -30,7 +30,7 @@ export const PROFILE: Profile = {
     },
   ],
   intro:
-    "Four years of production software, a master's in data science and AI from the University of Genoa, and research on activity recognition at the hAppI Lab.",
+    "{industryYears} of production software, a master's in data science and AI from the University of Genoa, and research on activity recognition at the hAppI Lab.",
   description:
     "Sina Hatami is a software engineer and data scientist in Genoa, Italy, building scalable web platforms and machine-learning systems with React, Next.js, Python and TensorFlow.",
   location: {
@@ -38,7 +38,6 @@ export const PROFILE: Profile = {
     mapUrl: "https://www.google.com/maps/place/Genoa,+Italy",
   },
   availability: { open: true, label: "Open to new roles" },
-  yearsOfExperience: "4+",
   photo: { src: "/avatar.jpg", alt: "Sina Hatami" },
   website: "https://sinahatami.vercel.app",
   sourceCode: "https://github.com/sinahatami/portfolio",

@@ -8,6 +8,8 @@ import { WovenName } from "./woven-name";
 
 interface HeroProps {
   profile: Profile;
+  /** `profile.intro` filled in with the career facts. */
+  intro: string;
   notes: ResolvedProofNote[];
 }
 
@@ -16,7 +18,7 @@ interface HeroProps {
  * numbered marker after each claim beside the photo, and the sources for
  * those claims in a row underneath.
  */
-export function Hero({ profile, notes }: HeroProps) {
+export function Hero({ profile, intro, notes }: HeroProps) {
   const segments = annotateHeadline(profile.headline, profile.proof);
 
   return (
@@ -57,7 +59,7 @@ export function Hero({ profile, notes }: HeroProps) {
               </TextLink>
               .
             </span>{" "}
-            {profile.intro}
+            {intro}
           </p>
           <div
             className="col-span-2 mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 md:col-[1]"

@@ -43,6 +43,15 @@ export type ProofNote =
       recommendationId: string;
     };
 
+/** Figures worked out from the career record, for copy that quotes them. */
+export interface CareerFacts {
+  /**
+   * Time in industry roles, rounded to whole years and spelled out to open a
+   * sentence, e.g. "Four years". Research roles don't count.
+   */
+  industryYears: string;
+}
+
 export interface Profile {
   name: string;
   initials: string;
@@ -50,12 +59,17 @@ export interface Profile {
   headline: string;
   /** Sources for the headline's claims, in reading order. */
   proof: ProofNote[];
+  /**
+   * The line under the headline. A `CareerFacts` key in braces, such as
+   * `{industryYears}`, is filled in from the career record, so figures in it
+   * can't go stale. The profile stays plain data because it is also passed
+   * to client components.
+   */
   intro: string;
   /** Plain-text description used for SEO and social cards. */
   description: string;
   location: { label: string; mapUrl: string };
   availability: { open: boolean; label: string };
-  yearsOfExperience: string;
   photo: { src: string; alt: string };
   website: string;
   sourceCode: string;

@@ -1,16 +1,57 @@
 import type {
+  CareerFacts,
   Education,
   Experience,
   Period,
   YearMonth,
 } from "@/domain/portfolio";
-import { monthIndex, parseYearMonth } from "./dates";
+import { formatYearsInWords, monthIndex, parseYearMonth } from "./dates";
 
 export type CareerLane = "industry" | "research" | "study";
 
 /** Roles whose title mentions research count as research, not industry. */
 const laneForRole = (role: Pick<Experience, "role">): CareerLane =>
   /research/i.test(role.role) ? "research" : "industry";
+
+/**
+ * Months spent in industry roles, inclusive. Research roles don't count,
+ * a month two roles share counts once, and an open role runs to `now`.
+ */
+export function industryMonths(
+  experience: Experience[],
+  now: YearMonth
+): number {
+  const months = new Set<number>();
+  for (const role of experience) {
+    if (laneForRole(role) !== "industry") continue;
+    const last = monthIndex(role.period.end ?? now);
+    for (let month = monthIndex(role.period.start); month <= last; month++) {
+      months.add(month);
+    }
+  }
+  return months.size;
+}
+
+/** The figures that copy such as the profile intro quotes. */
+export function careerFacts(
+  experience: Experience[],
+  now: YearMonth
+): CareerFacts {
+  return { industryYears: formatYearsInWords(industryMonths(experience, now)) };
+}
+
+/**
+ * Fills `{key}` placeholders in copy with career facts. An unknown key
+ * throws, so a typo fails the build instead of reaching the page.
+ */
+export function fillCareerFacts(template: string, facts: CareerFacts): string {
+  return template.replace(/\{(\w+)\}/g, (_, key: string) => {
+    if (!Object.hasOwn(facts, key)) {
+      throw new Error(`Unknown placeholder "{${key}}" in "${template}"`);
+    }
+    return facts[key as keyof CareerFacts];
+  });
+}
 
 /** One row of the career record: a role or a degree, in a common shape. */
 export interface RouteStop {

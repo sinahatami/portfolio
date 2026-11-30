@@ -2,6 +2,7 @@ import {
   formatDuration,
   formatPeriod,
   formatYearMonth,
+  formatYearsInWords,
   monthIndex,
   parseYearMonth,
   periodMonths,
@@ -40,5 +41,22 @@ describe("dates", () => {
     expect(formatDuration(12)).toBe("1 yr");
     expect(formatDuration(26)).toBe("2 yrs 2 mos");
     expect(formatDuration(13)).toBe("1 yr 1 mo");
+  });
+});
+
+describe("formatYearsInWords", () => {
+  it("rounds to whole years and spells them out", () => {
+    expect(formatYearsInWords(47)).toBe("Four years");
+    expect(formatYearsInWords(53)).toBe("Four years");
+    expect(formatYearsInWords(54)).toBe("Five years");
+  });
+
+  it("says one year, never zero", () => {
+    expect(formatYearsInWords(12)).toBe("One year");
+    expect(formatYearsInWords(3)).toBe("One year");
+  });
+
+  it("uses the figure past ten", () => {
+    expect(formatYearsInWords(12 * 12)).toBe("12 years");
   });
 });

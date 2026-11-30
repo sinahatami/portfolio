@@ -71,6 +71,30 @@ export function formatDuration(months: number): string {
   return parts.join(" ");
 }
 
+const NUMBER_WORDS = [
+  "Zero",
+  "One",
+  "Two",
+  "Three",
+  "Four",
+  "Five",
+  "Six",
+  "Seven",
+  "Eight",
+  "Nine",
+  "Ten",
+] as const;
+
+/**
+ * Months as whole years, rounded and spelled out to open a sentence:
+ * 47 months reads "Four years". Past ten, the figure is used.
+ */
+export function formatYearsInWords(months: number): string {
+  const years = Math.max(1, Math.round(months / 12));
+  const figure = NUMBER_WORDS[years] ?? String(years);
+  return `${figure} ${years === 1 ? "year" : "years"}`;
+}
+
 export function formatIsoDate(iso: string): string {
   const date = new Date(`${iso}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return iso;

@@ -39,6 +39,7 @@ export const EXPERIENCE: Experience[] = [
       "Engineered digital consulting platforms using React and Node.js, boosting system efficiency. Implemented lean production methodologies that accelerated feature rollouts while integrating complex green energy analytics.",
     skills: [
       "React",
+      "Node.js",
       "Django",
       "Python",
       "Machine Learning",
@@ -59,7 +60,7 @@ export const EXPERIENCE: Experience[] = [
     companySummary:
       "Leading provider of integrated software for the national insurance industry, serving millions of users.",
     description:
-      "Architected a scalable Micro-Frontend system across 25+ modules to handle 100K+ daily transactions. Led the Software Architecture Committee to establish design patterns that reduced project timelines by 60%.",
+      "Architected a scalable Micro-Frontend system across 25+ modules to handle 100K+ daily transactions. Led the Software Architecture Committee to establish design patterns.",
     skills: [
       "React",
       "Next.js",
@@ -85,7 +86,7 @@ export const EXPERIENCE: Experience[] = [
     companySummary:
       "ERP software specialist developing administrative systems for government and academic sectors.",
     description:
-      "Delivered 5+ large-scale ERP projects achieving 90% market adoption. Optimized legacy codebases to slash load times to under 2 seconds (90% performance gain) and mentored 5 developers to improve team code quality by 50%.",
+      "Delivered 5+ large-scale ERP projects. Optimized legacy codebases to slash load times to under 2 seconds, and mentored 5 developers.",
     skills: [
       "Angular",
       "Performance Optimization",

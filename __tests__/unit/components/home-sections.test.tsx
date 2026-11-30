@@ -9,7 +9,7 @@ import { PROFILE } from "@/content/profile";
 import { PROJECTS } from "@/content/projects";
 import { RECOMMENDATIONS } from "@/content/recommendations";
 import { SKILL_GROUPS } from "@/content/skills";
-import { buildRouteStops } from "@/lib/career";
+import { buildRouteStops, fillCareerFacts } from "@/lib/career";
 import { resolveProofNotes } from "@/lib/proof";
 import { evidenceColumns, rankSkills, withSkillUsage } from "@/lib/skills";
 
@@ -18,9 +18,13 @@ describe("Hero", () => {
     render(
       <Hero
         profile={PROFILE}
+        intro={fillCareerFacts(PROFILE.intro, { industryYears: "Four years" })}
         notes={resolveProofNotes(PROFILE.proof, RECOMMENDATIONS)}
       />
     );
+    expect(
+      screen.getByText(/Four years of production software/)
+    ).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       PROFILE.name
     );
