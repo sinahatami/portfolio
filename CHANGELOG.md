@@ -1,3 +1,10 @@
+## [1.4.1](https://github.com/sinahatami/portfolio/compare/v1.4.0...v1.4.1) (2026-11-30)
+
+### Bug Fixes
+
+- **contact:** email only the inbox and trap bots ([55e0e70](https://github.com/sinahatami/portfolio/commit/55e0e702929b44275697b471bca73ce41d9a9597))
+- retire the cache-first service worker ([efc3191](https://github.com/sinahatami/portfolio/commit/efc3191325a076ac5e0f2c5e878915384411d435))
+
 # [1.4.0](https://github.com/sinahatami/portfolio/compare/v1.3.0...v1.4.0) (2026-11-24)
 
 ### Features
