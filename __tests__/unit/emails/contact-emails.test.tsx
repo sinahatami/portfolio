@@ -1,6 +1,5 @@
 import { render } from "@react-email/render";
 import { PROFILE } from "@/content/profile";
-import { ContactConfirmation } from "@/emails/contact-confirmation";
 import { ContactNotification } from "@/emails/contact-notification";
 
 const email = "visitor@example.com";
@@ -28,14 +27,5 @@ describe("contact emails", () => {
 
     expect(html).toContain("&lt;b&gt;hi&lt;/b&gt;");
     expect(html).not.toContain("<b>hi</b>");
-  });
-
-  it("confirms receipt to the visitor", async () => {
-    const html = await render(<ContactConfirmation email={email} />);
-
-    expect(html).toContain(PROFILE.name);
-    expect(html).toContain(email);
-    expect(html).toContain("See my work on GitHub");
-    expect(html).toContain(host);
   });
 });

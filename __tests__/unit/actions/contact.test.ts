@@ -1,6 +1,7 @@
 import { type Mock } from "vitest";
 import { headers } from "next/headers";
 import { sendContactMessage } from "@/actions/contact";
+import { CONTACT_TRAP_FIELD } from "@/lib/validation/contact";
 import { getContactService } from "@/server/container";
 
 vi.mock("next/headers", () => ({ headers: vi.fn() }));
@@ -19,12 +20,13 @@ describe("sendContactMessage", () => {
     const formData = new FormData();
     formData.set("email", "a@b.co");
     formData.set("message", "Hello there, world");
+    formData.set(CONTACT_TRAP_FIELD, "");
 
     const result = await sendContactMessage(null, formData);
 
     expect(result.status).toBe("success");
     expect(submit).toHaveBeenCalledWith(
-      { email: "a@b.co", message: "Hello there, world" },
+      { email: "a@b.co", message: "Hello there, world", trap: "" },
       "203.0.113.7"
     );
   });

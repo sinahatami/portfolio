@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { sendContactMessage } from "@/actions/contact";
 import { Button, Icon, Input, Textarea } from "@/components/atoms";
@@ -12,6 +12,7 @@ import {
   type ContactFormState,
 } from "@/domain/contact";
 import {
+  CONTACT_TRAP_FIELD,
   MESSAGE_MAX_LENGTH,
   contactSchema,
   type ContactInput,
@@ -22,6 +23,7 @@ import { cn } from "@/lib/utils";
 export function ContactForm() {
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<ContactFormState>(INITIAL_CONTACT_STATE);
+  const trapRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<ContactInput>({
     resolver: zodResolver(contactSchema),
@@ -36,6 +38,7 @@ export function ContactForm() {
       const formData = new FormData();
       formData.set("email", values.email);
       formData.set("message", values.message);
+      formData.set(CONTACT_TRAP_FIELD, trapRef.current?.value ?? "");
 
       const response = await sendContactMessage(null, formData);
       setResult(response);
@@ -100,6 +103,23 @@ export function ContactForm() {
           />
         )}
       </FormField>
+
+      {/* Bot trap: off screen, hidden from screen readers, out of the tab order. */}
+      <div
+        aria-hidden="true"
+        className="absolute -left-[10000px] size-px overflow-hidden"
+      >
+        <label htmlFor="contact-homepage">Leave this field empty</label>
+        <input
+          ref={trapRef}
+          id="contact-homepage"
+          name={CONTACT_TRAP_FIELD}
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          defaultValue=""
+        />
+      </div>
 
       <div className="flex flex-wrap items-center gap-4">
         <Button type="submit" size="lg" disabled={pending}>

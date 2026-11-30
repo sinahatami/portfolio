@@ -16,7 +16,7 @@ Personal site of Sina Hatami, software engineer and data scientist in Genoa, Ita
 - **Skills as evidence**: a loom of skills against the roles and projects that used them. Each skill is a thread, a bar crosses over wherever a role or project used it, and neighbouring uses join into one long bar; the best-evidenced skills come first. Choosing a skill lists its sources with links. Nothing is self-rated; it all comes from the content.
 - **References**: recommendation letters quoted verbatim, with the PDF originals.
 - **Writing**: articles written in Markdown, at `/blog`.
-- **Contact**: a validated form backed by a rate-limited server action and Resend. It sends a notification to the inbox and a confirmation to the visitor.
+- **Contact**: a validated form backed by a rate-limited server action and Resend. It emails only the owner's inbox, and a hidden trap field drops bot submissions.
 - **Command palette** (`⌘K` / `Ctrl+K`) and **voice control**, both driven by one command registry.
 - Light and dark themes, a print stylesheet for a résumé printout, and keyboard and screen-reader support.
 
@@ -55,7 +55,7 @@ src/
 ├── server/              Use cases and adapters (GitHub, email, rate limiting, blog, social image)
 │   └── container.ts     Composition root — the only place concrete adapters are chosen
 ├── actions/             Server actions (thin HTTP adapters over use cases)
-├── emails/              React Email templates (notification and confirmation)
+├── emails/              React Email template for the inbox notification
 ├── hooks/               Client hooks (scroll spy, speech recognition…)
 └── config/              Navigation, site settings, environment access
 ```
@@ -98,7 +98,6 @@ GITHUB_TOKEN=            # raises the GitHub API rate limit
 RESEND_API_KEY=          # without it, the contact form reports that email is not configured
 ADMIN_EMAIL=             # inbox for contact messages
 FROM_EMAIL=              # verified sender for notifications
-REPLY_TO_EMAIL=          # sender for the visitor's confirmation
 GOOGLE_VERIFICATION_ID=
 ```
 

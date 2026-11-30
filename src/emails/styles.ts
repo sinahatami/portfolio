@@ -64,12 +64,6 @@ export const styles = {
     lineHeight: "3px",
     margin: "0 0 28px",
   },
-  text: {
-    color: palette.ink,
-    fontSize: "16px",
-    lineHeight: "26px",
-    margin: "0 0 16px",
-  },
   /** The visitor's message, as they wrote it. */
   message: {
     color: palette.ink,
@@ -77,16 +71,6 @@ export const styles = {
     lineHeight: "28px",
     margin: 0,
     whiteSpace: "pre-wrap",
-  },
-  button: {
-    backgroundColor: palette.denim,
-    borderRadius: "6px",
-    color: palette.ecru,
-    display: "inline-block",
-    fontSize: "15px",
-    fontWeight: 600,
-    padding: "12px 20px",
-    textDecoration: "none",
   },
   rule: {
     border: "none",

@@ -16,5 +16,4 @@ export const serverEnv = {
   resendApiKey: () => process.env["RESEND_API_KEY"] || undefined,
   adminEmail: () => process.env["ADMIN_EMAIL"] || "",
   fromEmail: () => process.env["FROM_EMAIL"] || "",
-  replyToEmail: () => process.env["REPLY_TO_EMAIL"] || "",
 };

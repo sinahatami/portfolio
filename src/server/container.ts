@@ -2,7 +2,6 @@ import path from "node:path";
 import { createElement } from "react";
 import { serverEnv } from "@/config/env";
 import { SITE } from "@/config/site";
-import { ContactConfirmation } from "@/emails/contact-confirmation";
 import { ContactNotification } from "@/emails/contact-notification";
 import { FileSystemBlogRepository } from "./blog/file-system-blog-repository";
 import { ContactService } from "./contact/contact-service";
@@ -44,13 +43,10 @@ export const getContactService = lazy(
       }),
       templates: {
         notification: (input) => createElement(ContactNotification, input),
-        confirmation: (input) =>
-          createElement(ContactConfirmation, { email: input.email }),
       },
       addresses: {
         inbox: serverEnv.adminEmail(),
         from: serverEnv.fromEmail(),
-        confirmationFrom: serverEnv.replyToEmail() || serverEnv.fromEmail(),
       },
     })
 );

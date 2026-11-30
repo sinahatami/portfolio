@@ -7,7 +7,6 @@ import type { RateLimiter } from "../rate-limit/rate-limiter";
 
 export interface ContactTemplates {
   notification(input: ContactInput): ReactElement;
-  confirmation(input: ContactInput): ReactElement;
 }
 
 export interface ContactServiceDeps {
@@ -19,24 +18,41 @@ export interface ContactServiceDeps {
     inbox: string;
     /** Sender for the notification to the inbox. */
     from: string;
-    /** Sender for the confirmation to the visitor. */
-    confirmationFrom: string;
   };
   logger?: Pick<Console, "error" | "warn">;
   now?: () => number;
 }
 
+/** What the form posts. Nothing here is trusted until the schema parses it. */
+export interface ContactSubmission {
+  email: unknown;
+  message: unknown;
+  /** The hidden trap field. People never see it; bots fill it in. */
+  trap?: unknown;
+}
+
 /**
  * Use case: accept a message from the contact form.
- * Order matters: rate-limit first (cheap), then validate, then deliver.
+ * Order matters: drop trapped bots, rate-limit (cheap), validate, deliver.
+ * Only the owner's inbox is ever emailed, so the form can't be used to send
+ * mail to an address a visitor types in.
  * Every collaborator is injected, so the service is fully unit-testable.
  */
 export class ContactService {
   constructor(private readonly deps: ContactServiceDeps) {}
 
-  async submit(raw: unknown, clientId: string): Promise<ContactFormState> {
+  async submit(
+    submission: ContactSubmission,
+    clientId: string
+  ): Promise<ContactFormState> {
     const { rateLimiter, logger = console } = this.deps;
     const now = this.deps.now ?? Date.now;
+
+    // A filled trap means a bot. Report success so it moves on; send nothing.
+    if (submission.trap != null && submission.trap !== "") {
+      logger.warn("Contact form trap was filled; the message was dropped");
+      return { status: "success", message: "Message sent." };
+    }
 
     const decision = rateLimiter.consume(clientId);
     if (!decision.allowed) {
@@ -50,7 +66,7 @@ export class ContactService {
       };
     }
 
-    const parsed = contactSchema.safeParse(raw);
+    const parsed = contactSchema.safeParse(submission);
     if (!parsed.success) {
       return {
         status: "error",
@@ -84,18 +100,6 @@ export class ContactService {
         notification.error
       );
       return this.deliveryFailed();
-    }
-
-    // The message reached the inbox; a failed receipt must not make the
-    // visitor think it was lost (and send it twice).
-    const confirmation = await emailSender.send({
-      from: addresses.confirmationFrom,
-      to: input.email,
-      subject: "Thanks for your message",
-      react: templates.confirmation(input),
-    });
-    if (!confirmation.ok) {
-      logger.warn("Contact confirmation was not delivered", confirmation.error);
     }
 
     return {
