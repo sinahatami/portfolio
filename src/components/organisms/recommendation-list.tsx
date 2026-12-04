@@ -6,24 +6,46 @@ interface RecommendationListProps {
   recommendations: Recommendation[];
 }
 
-/** The letters' key lines, set as quotes, with the full text on demand. */
+/**
+ * The letters' key lines, set large in Bodoni italic with the writer beside
+ * them, and the full letter on demand.
+ */
 export function RecommendationList({
   recommendations,
 }: RecommendationListProps) {
   return (
-    <ul className="border-foreground grid gap-x-12 gap-y-12 border-t-2 pt-7 lg:grid-cols-3">
+    <ul className="border-border border-t">
       {recommendations.map((item) => (
         <li
           key={item.id}
           id={`reference-${item.id}`}
-          className="target:animate-mark -mx-3 flex flex-col rounded-md px-3 py-2"
+          className="target:animate-mark border-border -mx-3 rounded-md border-b px-3 py-10 md:py-12"
         >
-          <figure className="flex-1">
-            <blockquote className="text-[1.375rem] leading-[1.3] font-medium tracking-[-0.015em] text-balance md:text-2xl md:leading-[1.28]">
-              <p className="-indent-[0.4em]">“{item.highlight}”</p>
-            </blockquote>
-            <figcaption className="mt-5 text-[0.9375rem]">
-              <span className="block font-semibold">
+          <figure className="grid gap-x-16 gap-y-5 md:grid-cols-[minmax(0,1fr)_17rem]">
+            <div>
+              <blockquote className="type-quote max-w-[34ch] text-[clamp(1.625rem,2.8vw,2.5rem)] leading-[1.22] text-balance">
+                <p className="-indent-[0.42em]">“{item.highlight}”</p>
+              </blockquote>
+              <div className="mt-6 flex flex-wrap items-start gap-x-6 gap-y-2 text-sm">
+                <ExpandableText
+                  text={item.letter}
+                  expandLabel="Read the letter"
+                  collapseLabel="Hide the letter"
+                  className="max-w-[62ch]"
+                />
+                {item.letterUrl ? (
+                  <TextLink
+                    href={item.letterUrl}
+                    aria-label={`Letter from ${item.author} as PDF`}
+                    className="text-sm"
+                  >
+                    PDF
+                  </TextLink>
+                ) : null}
+              </div>
+            </div>
+            <figcaption className="text-[0.9375rem] md:order-first md:col-start-2 md:row-start-1 md:pt-3">
+              <span className="block text-lg">
                 {item.authorUrl ? (
                   <TextLink
                     href={item.authorUrl}
@@ -53,22 +75,6 @@ export function RecommendationList({
               </span>
             </figcaption>
           </figure>
-          <div className="mt-4 flex flex-wrap items-start gap-x-5 gap-y-2 text-sm">
-            <ExpandableText
-              text={item.letter}
-              expandLabel="Read the letter"
-              collapseLabel="Hide the letter"
-            />
-            {item.letterUrl ? (
-              <TextLink
-                href={item.letterUrl}
-                aria-label={`Letter from ${item.author} as PDF`}
-                className="font-medium"
-              >
-                PDF
-              </TextLink>
-            ) : null}
-          </div>
         </li>
       ))}
     </ul>

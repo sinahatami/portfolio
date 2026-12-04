@@ -1,25 +1,28 @@
 import type { CSSProperties } from "react";
 
 /**
- * Email clients need inline styles. These follow the site: a denim block
- * with the heading in ecru, a selvedge line (ecru, red, ecru) under it, then
- * indigo ink on white with 1px rules. No cards or tinted boxes in the text.
- * Web fonts are unreliable in mail, so the system face stands in for
- * Schibsted Grotesk.
+ * Email clients need inline styles. These follow the site: a night band with
+ * the heading in moonlight and a lamp-coloured line under it, like the beam
+ * on the horizon, then plain ink on white with 1px rules. No cards or tinted
+ * boxes in the text. Web fonts are unreliable in mail, so the heading asks
+ * for the Bodonis and Didots many systems carry and falls back to Georgia;
+ * the text uses the system face.
  */
 const palette = {
   paper: "#ffffff",
   ink: "#16203d",
   muted: "#525d7c",
   rule: "#d7dcea",
-  denim: "#1a2850",
-  ecru: "#efe8d8",
-  onDenim: "#aab3d0",
-  selvedge: "#c8102e",
+  night: "#0a1430",
+  moon: "#e8ecf6",
+  mist: "#a3aecb",
+  lamp: "#ffb547",
 };
 
 const font =
   '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+const display =
+  '"Bodoni 72", "Bodoni MT", Didot, "Didot LT STD", Georgia, serif';
 
 export const styles = {
   body: {
@@ -34,31 +37,30 @@ export const styles = {
     maxWidth: "560px",
     padding: "0 24px",
   },
-  /** The cloth: the heading and its meta line on denim. */
+  /** The night: the heading and its meta line on navy. */
   band: {
-    backgroundColor: palette.denim,
-    padding: "28px 28px 26px",
+    backgroundColor: palette.night,
+    padding: "30px 28px 26px",
   },
   heading: {
-    color: palette.ecru,
-    fontSize: "30px",
-    fontWeight: 800,
-    letterSpacing: "-0.03em",
-    lineHeight: "34px",
+    color: palette.moon,
+    fontFamily: display,
+    fontSize: "34px",
+    fontWeight: 400,
+    letterSpacing: "-0.01em",
+    lineHeight: "38px",
     margin: 0,
   },
   meta: {
-    color: palette.onDenim,
+    color: palette.mist,
     fontSize: "15px",
     lineHeight: "24px",
-    margin: "6px 0 0",
+    margin: "8px 0 0",
   },
-  metaLink: { color: palette.ecru, textDecoration: "underline" },
-  /** The cloth's finished edge: ecru, a red line, ecru. */
-  selvedge: {
-    backgroundColor: palette.selvedge,
-    borderTop: `3px solid ${palette.ecru}`,
-    borderBottom: `4px solid ${palette.ecru}`,
+  metaLink: { color: palette.moon, textDecoration: "underline" },
+  /** The beam on the horizon: one lamp-coloured line under the band. */
+  horizon: {
+    backgroundColor: palette.lamp,
     fontSize: 0,
     height: "3px",
     lineHeight: "3px",

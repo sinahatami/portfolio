@@ -28,9 +28,7 @@ export interface CommandEnvironment {
   openExternal(url: string): void;
   copyText(text: string, confirmation: string): void;
   print(): void;
-  toggleTheme(): void;
   toggleVoice(): void;
-  isDarkTheme: boolean;
   isListening: boolean;
   voiceSupported: boolean;
 }

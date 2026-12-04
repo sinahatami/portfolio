@@ -17,28 +17,59 @@ test.describe("Home page", () => {
     await expect(page).toHaveURL(/#note-3$/);
   });
 
-  test("keeps the intro and actions beside the photo on wide screens", async ({
+  test("sets the photo beside the intro on wide screens", async ({
     page,
     isMobile,
   }) => {
-    test.skip(isMobile, "On phones the intro runs full width under the photo");
+    test.skip(isMobile, "On phones the photo sits above the intro");
     const intro = await page
       .getByText("Four years of production software")
       .boundingBox();
     const action = await page
+      .locator("#introduction")
       .getByRole("link", { name: "Get in touch" })
-      .first()
       .boundingBox();
     const photo = await page
       .getByRole("img", { name: "Sina Hatami" })
       .boundingBox();
-    if (!intro || !action || !photo) throw new Error("Hero is not laid out");
+    if (!intro || !action || !photo) throw new Error("Intro is not laid out");
 
-    // Intro and actions share the left column; the photo starts beside the
-    // claim, above the intro, not stacked under it in the right column.
+    // Intro and actions share a column to the right of the photo, and the
+    // photo sits level with them rather than above or below.
     expect(Math.abs(intro.x - action.x)).toBeLessThan(2);
-    expect(photo.x).toBeGreaterThan(intro.x + intro.width);
-    expect(photo.y).toBeLessThan(intro.y);
+    expect(intro.x).toBeGreaterThan(photo.x + photo.width);
+    expect(photo.y).toBeLessThan(intro.y + intro.height);
+    expect(photo.y + photo.height).toBeGreaterThan(intro.y);
+  });
+
+  test("draws the night scene and lights the name with the beam", async ({
+    page,
+  }) => {
+    const scene = page.locator("svg[data-scene]");
+    await expect(scene.locator("path").first()).toBeAttached();
+    expect(await scene.locator("path").count()).toBeGreaterThan(10);
+    await expect
+      .poll(() =>
+        page
+          .locator(".name-lit")
+          .evaluate((el) =>
+            Number(getComputedStyle(el).getPropertyValue("--lit"))
+          )
+      )
+      .toBeGreaterThan(0.1);
+  });
+
+  test("opens a project's full story in a sheet", async ({ page }) => {
+    const projects = page.locator("#projects");
+    await projects.scrollIntoViewIfNeeded();
+    await projects.getByRole("button", { name: "HoldsUp" }).click();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet.getByRole("heading", { name: "HoldsUp" })).toBeVisible();
+    await expect(
+      sheet.getByRole("link", { name: /Open the source code/ })
+    ).toHaveAttribute("href", "https://github.com/sinahatami/holdsup");
+    await page.keyboard.press("Escape");
+    await expect(sheet).toHaveCount(0);
   });
 
   test("renders every main section", async ({ page }) => {

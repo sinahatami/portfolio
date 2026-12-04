@@ -28,8 +28,8 @@ export function MobileNav({ items, isActive }: MobileNavProps) {
         </Button>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40 md:hidden dark:bg-black/60" />
-        <Dialog.Content className="scheme-denim border-border fixed inset-x-0 top-0 z-50 border-b px-5 pt-4 pb-8 shadow-xl md:hidden">
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] md:hidden" />
+        <Dialog.Content className="bg-night-0/95 fixed inset-x-0 top-0 z-50 border-b border-white/[0.06] px-5 pt-4 pb-8 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.8)] backdrop-blur-md md:hidden">
           <div className="flex items-center justify-between">
             <Dialog.Title className="text-muted-foreground text-sm">
               Menu
@@ -51,16 +51,27 @@ export function MobileNav({ items, isActive }: MobileNavProps) {
                     href={item.href}
                     onClick={() => setOpen(false)}
                     className={cn(
-                      "type-title border-border block border-b py-3 text-2xl",
-                      isActive(item) ? "text-accent" : "text-foreground"
+                      "type-title border-border flex items-center justify-between border-b py-3.5 text-[1.75rem] leading-tight",
+                      isActive(item) ? "text-lamp-soft" : "text-foreground"
                     )}
                   >
                     {item.label}
+                    {isActive(item) ? (
+                      <span
+                        aria-hidden
+                        className="bg-lamp size-1.5 rounded-full shadow-[0_0_10px_2px_rgb(255_181_71/0.7)]"
+                      />
+                    ) : null}
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
+          <Button asChild size="lg" className="mt-7 w-full">
+            <Link href="/#contact" onClick={() => setOpen(false)}>
+              Get in touch
+            </Link>
+          </Button>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

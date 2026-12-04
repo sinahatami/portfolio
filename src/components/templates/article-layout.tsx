@@ -21,10 +21,10 @@ export function ArticleLayout({
   children,
 }: ArticleLayoutProps) {
   return (
-    <Container className="pt-10 md:pt-16">
+    <Container className="pt-14 md:pt-24">
       <article>
-        <div className="grid gap-x-8 gap-y-5 md:grid-cols-[10rem_minmax(0,1fr)]">
-          <p className="text-[0.9375rem] md:pt-[0.6em]" data-print="hide">
+        <div className="grid gap-x-10 gap-y-5 md:grid-cols-[11rem_minmax(0,1fr)]">
+          <p className="text-[0.9375rem] md:pt-[0.9em]" data-print="hide">
             <TextLink
               href="/blog"
               tone="quiet"
@@ -34,19 +34,19 @@ export function ArticleLayout({
             </TextLink>
           </p>
           <header>
-            <h1 className="type-display max-w-[22ch] text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.98] tracking-[-0.045em] text-balance">
+            <h1 className="type-display max-w-[20ch] text-[clamp(2.75rem,6.4vw,5.25rem)] leading-[1] text-balance">
               {post.title}
             </h1>
-            <p className="text-muted-foreground mt-5 max-w-[52ch] text-xl leading-8">
+            <p className="text-muted-foreground mt-6 max-w-[52ch] text-xl leading-8">
               {post.description}
             </p>
           </header>
         </div>
 
-        <div className="border-foreground mt-10 grid gap-x-8 gap-y-6 border-t-2 pt-6 md:mt-14 md:grid-cols-[10rem_minmax(0,1fr)] md:pt-9">
+        <div className="border-border mt-12 grid gap-x-10 gap-y-6 border-t pt-7 md:mt-16 md:grid-cols-[11rem_minmax(0,1fr)] md:pt-10">
           <aside className="text-[0.9375rem] md:sticky md:top-24 md:self-start">
             <p>
-              <time dateTime={post.date} className="tabular font-semibold">
+              <time dateTime={post.date} className="tabular text-lamp-soft">
                 {formatIsoDate(post.date)}
               </time>
             </p>
@@ -67,12 +67,12 @@ export function ArticleLayout({
       {others.length > 0 ? (
         <section
           aria-labelledby="more-writing"
-          className="mt-24 md:mt-32"
+          className="mt-28 md:mt-40"
           data-print="hide"
         >
           <h2
             id="more-writing"
-            className="type-display mb-7 text-[2.5rem] leading-none md:mb-9 md:text-[3.25rem]"
+            className="type-display mb-10 text-[clamp(3rem,6.4vw,6rem)] leading-[0.95] md:mb-14"
           >
             More writing
           </h2>

@@ -2,12 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Container } from "@/components/atoms";
-import {
-  Availability,
-  CommandTrigger,
-  ThemeToggle,
-} from "@/components/molecules";
+import { Button, Container } from "@/components/atoms";
+import { Availability, CommandTrigger } from "@/components/molecules";
 import { useCommandCenter } from "@/components/providers/command-center-provider";
 import { PRIMARY_NAV, type NavItem } from "@/config/navigation";
 import type { Profile } from "@/domain/portfolio";
@@ -25,23 +21,9 @@ interface SiteHeaderProps {
 }
 
 /**
- * The S¹ mark, small: the initial with its red note, on a scrap of twill.
- * Decorative; the name beside it is the link text.
+ * Clear over the night sky at the top of the page, frosted once the page
+ * scrolls under it. The current section is marked with a small lamp.
  */
-function BrandMark() {
-  return (
-    <span
-      aria-hidden
-      className="twill border-border relative grid size-7 place-items-center rounded-[3px] border text-[0.95rem] leading-none font-extrabold"
-    >
-      <span className="-translate-x-[0.12em]">S</span>
-      <span className="text-accent absolute top-[0.3rem] right-[0.28rem] text-[0.5rem] font-extrabold">
-        1
-      </span>
-    </span>
-  );
-}
-
 export function SiteHeader({ profile }: SiteHeaderProps) {
   const pathname = usePathname();
   const onHome = pathname === "/";
@@ -58,23 +40,22 @@ export function SiteHeader({ profile }: SiteHeaderProps) {
     <header
       data-print="hide"
       className={cn(
-        "scheme-denim sticky top-0 z-40 border-b transition-shadow",
-        scrolled && "shadow-[0_10px_30px_-18px_rgb(17_26_54/0.7)]"
+        "sticky top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-300",
+        scrolled
+          ? "bg-night-0/85 border-white/[0.06] backdrop-blur-md backdrop-saturate-150"
+          : "border-transparent bg-transparent"
       )}
     >
       <Container className="flex h-16 items-center gap-8">
         <Link
           href="/"
-          className="group flex shrink-0 items-center gap-2.5 text-lg font-extrabold tracking-[-0.03em]"
+          className="type-title hover:text-lamp-soft shrink-0 text-[1.4375rem] leading-none transition-colors"
         >
-          <BrandMark />
-          <span className="group-hover:text-accent transition-colors">
-            {profile.name}
-          </span>
+          {profile.name}
         </Link>
 
         <nav aria-label="Primary" className="self-stretch max-md:hidden">
-          <ul className="flex h-full items-stretch gap-6">
+          <ul className="flex h-full items-stretch gap-1">
             {PRIMARY_NAV.map((item) => {
               const active = isActive(item);
               return (
@@ -89,11 +70,11 @@ export function SiteHeader({ profile }: SiteHeaderProps) {
                         : undefined
                     }
                     className={cn(
-                      "relative flex items-center text-[0.9375rem] font-medium transition-colors",
-                      "after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:origin-left after:transition-transform after:duration-300",
+                      "relative flex items-center px-3 text-[0.9375rem] tracking-[0.01em] transition-colors",
+                      "after:bg-lamp after:absolute after:bottom-2.5 after:left-1/2 after:size-[5px] after:-translate-x-1/2 after:rounded-full after:shadow-[0_0_10px_2px_rgb(255_181_71/0.7)] after:transition-[opacity,scale] after:duration-300",
                       active
-                        ? "text-foreground after:bg-accent after:scale-x-100"
-                        : "text-muted-foreground hover:text-foreground after:bg-accent after:scale-x-0"
+                        ? "text-foreground after:scale-100 after:opacity-100"
+                        : "text-muted-foreground hover:text-foreground after:scale-50 after:opacity-0"
                     )}
                   >
                     {item.label}
@@ -104,12 +85,19 @@ export function SiteHeader({ profile }: SiteHeaderProps) {
           </ul>
         </nav>
 
-        <div className="ml-auto flex items-center gap-1">
-          <span className="mr-4 max-lg:hidden">
+        <div className="ml-auto flex items-center gap-2">
+          <span className="mr-3 max-lg:hidden">
             <Availability availability={profile.availability} />
           </span>
           <CommandTrigger onOpen={() => setPaletteOpen(true)} />
-          <ThemeToggle />
+          <Button
+            asChild
+            variant="secondary"
+            size="sm"
+            className="ml-1 max-md:hidden"
+          >
+            <Link href="/#contact">Get in touch</Link>
+          </Button>
           <MobileNav items={PRIMARY_NAV} isActive={isActive} />
         </div>
       </Container>

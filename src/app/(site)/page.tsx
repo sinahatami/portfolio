@@ -18,7 +18,7 @@ import { buildRouteStops, careerFacts, fillCareerFacts } from "@/lib/career";
 import { toYearMonth } from "@/lib/dates";
 import { attachRepoActivity, unfeaturedRepos } from "@/lib/projects";
 import { resolveProofNotes } from "@/lib/proof";
-import { evidenceColumns, rankSkills, withSkillUsage } from "@/lib/skills";
+import { rankSkills, withSkillUsage } from "@/lib/skills";
 import { getGitHubActivityService } from "@/server/container";
 
 /** Regenerate hourly so live GitHub data and "today" stay fresh. */
@@ -79,14 +79,10 @@ export default async function HomePage() {
       <PageSection
         id="skills"
         title="Skills"
-        description="Each bar is a role or project that used the skill"
+        description="Each window is a skill: the more roles and projects used it, the brighter it burns"
         hideInPrint
       >
-        <SkillsExplorer
-          skills={skills.used}
-          unused={skills.unused}
-          columns={evidenceColumns(skills.used, sources)}
-        />
+        <SkillsExplorer skills={skills.used} unused={skills.unused} />
       </PageSection>
 
       <PageSection

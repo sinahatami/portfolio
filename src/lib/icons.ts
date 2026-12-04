@@ -1,4 +1,5 @@
 import {
+  ArrowDown,
   ArrowLeft,
   ArrowUpRight,
   BookOpen,
@@ -16,12 +17,10 @@ import {
   Menu,
   Mic,
   MicOff,
-  Moon,
   Printer,
   RotateCcw,
   Search,
   Star,
-  Sun,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -32,6 +31,7 @@ import {
  * implementation detail that can be swapped in one place.
  */
 export const ICONS = {
+  "arrow-down": ArrowDown,
   "arrow-left": ArrowLeft,
   "arrow-up-right": ArrowUpRight,
   book: BookOpen,
@@ -49,12 +49,10 @@ export const ICONS = {
   menu: Menu,
   mic: Mic,
   "mic-off": MicOff,
-  moon: Moon,
   printer: Printer,
   reset: RotateCcw,
   search: Search,
   star: Star,
-  sun: Sun,
   x: X,
 } satisfies Record<string, LucideIcon>;
 

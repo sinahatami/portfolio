@@ -19,7 +19,7 @@ export default function BlogPage() {
   return (
     <>
       <PageIntro title="Writing" description={DESCRIPTION} />
-      <Container className="mt-10 md:mt-14">
+      <Container className="mt-14 md:mt-20">
         {posts.length > 0 ? (
           <PostList posts={posts} />
         ) : (

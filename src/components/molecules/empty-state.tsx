@@ -16,8 +16,8 @@ export function EmptyState({
   className,
 }: EmptyStateProps) {
   return (
-    <div className={cn("border-foreground border-t-2 pt-5 pb-2", className)}>
-      <p className="text-foreground text-lg font-semibold">{title}</p>
+    <div className={cn("border-border border-t pt-6 pb-2", className)}>
+      <p className="type-title text-foreground text-2xl">{title}</p>
       <div className="text-muted-foreground mt-1 max-w-prose">
         {description}
       </div>

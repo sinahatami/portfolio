@@ -7,4 +7,3 @@ export { FormField, type FieldControlProps } from "./form-field";
 export { PeriodLabel } from "./period-label";
 export { RequestedPath } from "./requested-path";
 export { SocialLinks } from "./social-links";
-export { ThemeToggle } from "./theme-toggle";

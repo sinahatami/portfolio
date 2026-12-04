@@ -39,10 +39,10 @@ export function ChoiceChips<T extends string>({
             aria-pressed={selected}
             onClick={() => onChange(option.value)}
             className={cn(
-              "inline-flex h-9 items-center gap-2 rounded-md border px-3 text-[0.9375rem] font-medium transition-colors",
+              "inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[0.9375rem] transition-colors",
               selected
-                ? "border-foreground bg-foreground text-background"
-                : "border-border text-foreground hover:border-foreground/60"
+                ? "border-lamp bg-lamp text-primary-foreground"
+                : "border-border text-muted-foreground hover:text-foreground hover:border-[#34457a]"
             )}
           >
             {option.label}
@@ -50,7 +50,7 @@ export function ChoiceChips<T extends string>({
               <span
                 className={cn(
                   "tabular text-sm font-normal",
-                  selected ? "text-background/70" : "text-muted-foreground"
+                  selected ? "text-primary-foreground/70" : "text-dim"
                 )}
               >
                 {option.count}

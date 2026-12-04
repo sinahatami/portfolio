@@ -1,9 +1,7 @@
 import {
-  evidenceColumns,
   findSkillUsage,
   normalizeSkill,
   rankSkills,
-  shortTitle,
   type SkillGroupWithUsage,
 } from "@/lib/skills";
 import type { Experience, Project } from "@/domain/portfolio";
@@ -89,51 +87,5 @@ describe("rankSkills", () => {
 
   it("lists skills without evidence by name", () => {
     expect(rankSkills(groups).unused).toEqual(["HTML5"]);
-  });
-});
-
-describe("shortTitle", () => {
-  it.each([
-    ["Wildfire Risk Prediction (Master's Thesis)", "Wildfire Risk Prediction"],
-    [
-      "High Performance Computing: CUDA, OpenMP, MPI",
-      "High Performance Computing",
-    ],
-    ["HoldsUp", "HoldsUp"],
-  ])("%s → %s", (input, expected) => {
-    expect(shortTitle(input)).toBe(expected);
-  });
-});
-
-describe("evidenceColumns", () => {
-  it("keeps only used roles and projects, in content order", () => {
-    const experience = [
-      { id: "new", company: "New" },
-      { id: "old", company: "Old" },
-      { id: "idle", company: "Idle" },
-    ] as Experience[];
-    const projects = [
-      { id: "x", title: "X: the sequel" },
-      { id: "y", title: "Y" },
-    ] as Project[];
-    const columns = evidenceColumns(
-      [
-        {
-          name: "Go",
-          usage: {
-            roles: [
-              { id: "old", label: "Old" },
-              { id: "new", label: "New" },
-            ],
-            projects: [{ id: "x", label: "X: the sequel" }],
-          },
-        },
-      ],
-      { experience, projects }
-    );
-    expect(columns.roles.map((role) => role.id)).toEqual(["new", "old"]);
-    expect(columns.projects).toEqual([
-      { id: "x", label: "X", title: "X: the sequel" },
-    ]);
   });
 });

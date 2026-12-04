@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: SITE.description,
     start_url: "/",
     display: "standalone",
-    background_color: SITE.colors.paper,
-    theme_color: SITE.colors.denimDeep,
+    background_color: SITE.colors.night,
+    theme_color: SITE.colors.night,
     // The mark on its rounded tile, and full-bleed versions that Android
     // crops to its own shape (the mark stays inside the safe circle).
     icons: [

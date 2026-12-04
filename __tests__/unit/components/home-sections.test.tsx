@@ -11,7 +11,7 @@ import { RECOMMENDATIONS } from "@/content/recommendations";
 import { SKILL_GROUPS } from "@/content/skills";
 import { buildRouteStops, fillCareerFacts } from "@/lib/career";
 import { resolveProofNotes } from "@/lib/proof";
-import { evidenceColumns, rankSkills, withSkillUsage } from "@/lib/skills";
+import { rankSkills, withSkillUsage } from "@/lib/skills";
 
 describe("Hero", () => {
   it("links each claim marker to its numbered source", () => {
@@ -66,7 +66,6 @@ describe("SkillsExplorer", () => {
       <SkillsExplorer
         skills={skills.used}
         unused={skills.unused}
-        columns={evidenceColumns(skills.used, sources)}
         {...(initialCount ? { initialCount } : {})}
       />
     );

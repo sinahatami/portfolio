@@ -1,17 +1,36 @@
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Schibsted_Grotesk } from "next/font/google";
+import { Bodoni_Moda, JetBrains_Mono, Jost } from "next/font/google";
 import type { ReactNode } from "react";
 import { siteEnv } from "@/config/env";
 import { SITE } from "@/config/site";
 import { PROFILE, SKILL_GROUPS } from "@/content";
 import "./globals.css";
 
-const schibsted = Schibsted_Grotesk({
+// Bodoni Moda sets the name and the headings. Its optical-size axis keeps
+// the hairlines right from 16px to 230px. The italic (quotes only, below
+// the fold) is a separate face so it isn't preloaded.
+const bodoni = Bodoni_Moda({
+  subsets: ["latin"],
+  axes: ["opsz"],
+  variable: "--font-bodoni",
+  display: "swap",
+});
+
+const bodoniItalic = Bodoni_Moda({
+  subsets: ["latin"],
+  style: "italic",
+  axes: ["opsz"],
+  variable: "--font-bodoni-italic",
+  display: "swap",
+  preload: false,
+});
+
+const jost = Jost({
   subsets: ["latin"],
   style: ["normal", "italic"],
-  variable: "--font-schibsted",
+  variable: "--font-jost",
   display: "swap",
 });
 
@@ -22,8 +41,8 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  // The browser chrome matches the denim header in both themes.
-  themeColor: SITE.colors.denimDeep,
+  // The browser chrome is the night sky above the header.
+  themeColor: SITE.colors.night,
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -47,7 +66,7 @@ export function generateMetadata(): Metadata {
     appleWebApp: {
       capable: true,
       title: PROFILE.name,
-      statusBarStyle: "default",
+      statusBarStyle: "black",
     },
     openGraph: {
       type: "website",
@@ -91,19 +110,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${schibsted.variable} ${jetbrainsMono.variable}`}
-      suppressHydrationWarning
+      className={`${bodoni.variable} ${bodoniItalic.variable} ${jost.variable} ${jetbrainsMono.variable}`}
     >
-      <head>
-        {/* Marks the page as scripted before first paint, so the woven name
-            replaces the heading's glyphs without a flash. */}
-        <script
-          id="js-flag"
-          dangerouslySetInnerHTML={{
-            __html: "document.documentElement.classList.add('js')",
-          }}
-        />
-      </head>
       <body>
         <script
           type="application/ld+json"

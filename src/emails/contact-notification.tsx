@@ -40,7 +40,7 @@ export function ContactNotification({
               </Link>
             </Text>
           </Section>
-          <Section style={styles.selvedge}>&nbsp;</Section>
+          <Section style={styles.horizon}>&nbsp;</Section>
           <Text style={styles.message}>{message}</Text>
           <Hr style={styles.rule} />
           <Text style={styles.footer}>

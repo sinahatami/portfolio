@@ -1,7 +1,7 @@
 import { TextLink } from "@/components/atoms";
 import type { GitHubActivity, Repo } from "@/domain/github";
 
-/** Sequential slate shades, theme-aware via CSS variables. */
+/** Lamp light in five strengths, from the tokens. */
 const seriesColor = (index: number) => `var(--color-series-${(index % 5) + 1})`;
 
 interface RepositorySummaryProps {
@@ -24,11 +24,11 @@ export function RepositorySummary({
     activity?.languages.reduce((sum, language) => sum + language.repos, 0) ?? 0;
 
   return (
-    <div className="bg-muted mt-10 grid gap-x-12 gap-y-5 rounded-md px-5 py-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:px-7">
+    <div className="border-border mt-12 grid gap-x-12 gap-y-5 rounded-[3px] border bg-[linear-gradient(160deg,rgb(16_29_68/0.85),rgb(10_20_48/0.6))] px-6 py-7 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:px-8">
       <div className="min-w-0">
         {activity ? (
           <>
-            <h3 className="type-title text-xl md:text-2xl">
+            <h3 className="type-title text-[1.75rem] leading-tight md:text-[2rem]">
               <span className="tabular">{activity.profile.publicRepos}</span>{" "}
               public repositories since {activity.profile.memberSince}
             </h3>
@@ -36,7 +36,7 @@ export function RepositorySummary({
               <>
                 <div
                   aria-hidden
-                  className="mt-4 flex h-2 max-w-xl gap-0.5 overflow-hidden rounded-full"
+                  className="mt-5 flex h-1.5 max-w-xl gap-0.5 overflow-hidden rounded-full shadow-[0_0_14px_rgb(255_181_71/0.25)]"
                 >
                   {activity.languages.map((language, index) => (
                     <span
@@ -87,7 +87,9 @@ export function RepositorySummary({
           </>
         ) : (
           <>
-            <h3 className="type-title text-xl">More on GitHub</h3>
+            <h3 className="type-title text-[1.75rem] leading-tight">
+              More on GitHub
+            </h3>
             <p className="text-muted-foreground mt-1">
               Live repository data didn&apos;t load this time. Every project
               above links to its source.
@@ -98,7 +100,7 @@ export function RepositorySummary({
       <TextLink
         href={profileUrl}
         showExternalIcon={false}
-        className="font-semibold"
+        className="text-lamp-soft"
       >
         GitHub profile
       </TextLink>

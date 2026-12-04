@@ -38,7 +38,7 @@ export function CommandPalette() {
             </div>
             <Command.List className="max-h-[min(60vh,420px)] overflow-y-auto p-2">
               <Command.Empty className="text-muted-foreground px-3 py-8 text-center text-sm">
-                Nothing matches. Try “projects”, “email” or “theme”.
+                Nothing matches. Try “projects”, “email” or “print”.
               </Command.Empty>
               {groups.map(({ group, items }) => (
                 <Command.Group

@@ -21,11 +21,11 @@ export function StatusLayout({
   return (
     <>
       <PageIntro title={title} description={description} />
-      <Container className="mt-8 md:mt-10">
+      <Container className="mt-10 md:mt-12">
         <div className="flex flex-wrap items-center gap-3" data-print="hide">
           {actions}
         </div>
-        {children ? <div className="mt-16 md:mt-24">{children}</div> : null}
+        {children ? <div className="mt-20 md:mt-28">{children}</div> : null}
       </Container>
     </>
   );

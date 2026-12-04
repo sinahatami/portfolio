@@ -9,34 +9,34 @@ Personal site of Sina Hatami, software engineer and data scientist in Genoa, Ita
 
 ## What's on the site
 
-- **Woven name**: the name is woven into a band of indigo twill on a canvas, with real jacquard structures (a twill ground, satin lettering), and the loom picks it in from left to right on load.
+- **Genoa at night**: the home page opens on the city seen from the sea, drawn in code: the old town climbing the hill, the port's cranes, the Matitone tower and the Lanterna lighthouse on its rock. The lighthouse beam turns all the time; it lights the name as it crosses the city and flashes as it faces you, and the windows' light lies on the water.
 - **Sourced headline**: each claim in the opening line carries a numbered note, and the notes underneath give the evidence: the role, the projects, or a sentence quoted from a recommendation letter.
-- **Work**: roles and degrees as rows, newest first. Each period is drawn as a bar on one shared timeline, so overlaps and gaps are visible at a glance.
-- **Projects**: every public repository, joined with live GitHub data (primary language, last update) and filterable by area: web, machine learning, data and signals, systems and XR. A summary of all public repositories by language closes the section.
-- **Skills as evidence**: a loom of skills against the roles and projects that used them. Each skill is a thread, a bar crosses over wherever a role or project used it, and neighbouring uses join into one long bar; the best-evidenced skills come first. Choosing a skill lists its sources with links. Nothing is self-rated; it all comes from the content.
+- **Work**: roles and degrees as rows, newest first, under a timeline with a lane each for industry, research and study. Pointing at a row lights its period on the timeline, so overlaps and gaps are visible at a glance.
+- **Projects**: every public repository as a card, joined with live GitHub data (primary language, last update) and filterable by area: web, machine learning, data and signals, systems and XR. Each title opens the full story in a side sheet. A summary of all public repositories by language closes the section.
+- **Skills as evidence**: the lit windows of a building at night. Each skill is a window, and the more roles and projects used it, the brighter it burns; choosing one lists those roles and projects with links. Nothing is self-rated; it all comes from the content.
 - **References**: recommendation letters quoted verbatim, with the PDF originals.
 - **Writing**: articles written in Markdown, at `/blog`.
 - **Contact**: a validated form backed by a rate-limited server action and Resend. It emails only the owner's inbox, and a hidden trap field drops bot submissions.
 - **Command palette** (`⌘K` / `Ctrl+K`) and **voice control**, both driven by one command registry.
-- Light and dark themes, a print stylesheet for a résumé printout, and keyboard and screen-reader support.
+- A print stylesheet for a résumé printout, reduced-motion support, and keyboard and screen-reader support.
 
-## Design system: "Bleu de Gênes"
+## Design system: "Lanterna"
 
-Genoa's indigo cloth gave jeans their name, and the jacquard loom's punched cards inspired the first computers, so the site is set like a woven label. The header and footer are denim. At the top of the home page the name is woven into a band of indigo twill: a canvas reads where CSS placed each word, rasterises the letters at thread resolution, and weaves them in ecru satin, picking from left to right on load. A red selvedge line finishes the edge of the cloth. The social image is woven the same way at build time, as SVG.
+The Lanterna has guided ships into Genoa since the twelfth century, and the site is the city at night, seen from the sea. The scene at the top is a canvas sky with the beam, an SVG town generated from a seed (the same on every visit and at every size), and the name as real text with a lit copy over it that shows only inside the beam, through a CSS mask the scene moves as the beam turns. It runs only while it's on screen and draws one still frame for reduced motion. The social image is the same scene, frozen, rendered at build time.
 
-Below the cloth the pages stay plain, and every claim points to its source. Structure comes from type, rules and rows rather than cards: a 2px rule opens each list and 1px rules separate the rows.
+Light means attention: lamp amber marks the current section, focus, hover, the headline's note markers and the sweep of light that crosses a row or card when you point at it, always from the right, where the lighthouse stands. Green is the harbour light beside "Open to new roles", nothing else.
 
-| Token        | Light     | Dark      | Use                                                      |
-| ------------ | --------- | --------- | -------------------------------------------------------- |
-| Paper        | `#ffffff` | `#0d142b` | Page background                                          |
-| Ink          | `#16203d` | `#ebe6da` | Text and rules                                           |
-| Muted text   | `#525d7c` | `#a3acc7` | Descriptions, dates, metadata                            |
-| Rule         | `#d7dcea` | `#263157` | Row dividers and borders                                 |
-| Denim        | `#1a2850` | `#1a2850` | The woven band, header and footer; buttons in light mode |
-| Ecru         | `#efe8d8` | `#efe8d8` | The woven name and text on denim                         |
-| Selvedge red | `#c8102e` | `#ff5d6e` | Note markers, selected skill, active nav item, focus     |
+| Token      | Value     | Use                                                       |
+| ---------- | --------- | --------------------------------------------------------- |
+| Night      | `#0a1430` | Page background                                           |
+| Deep night | `#040917` | The frosted header, the menu, the sky's zenith            |
+| Moonlight  | `#e8ecf6` | Text                                                      |
+| Mist       | `#a3aecb` | Descriptions, dates, metadata                             |
+| Rule       | `#1f2d5c` | Row dividers and borders                                  |
+| Lamp       | `#ffb547` | Buttons, focus, the active section, note markers, windows |
+| Harbour    | `#45e0a0` | The availability light                                    |
 
-Apart from the selvedge line, red is reserved for evidence and selection. The type is **Schibsted Grotesk** throughout, with **JetBrains Mono** for code. Kerning is turned off, because this face's kerning opens visible gaps before commas at reading sizes. The icon is the S¹ mark: the initial with a red note number, like the claims in the headline, on a denim tile. All tokens live in [`src/app/globals.css`](src/app/globals.css); the weave is in [`src/lib/weave.ts`](src/lib/weave.ts).
+The display face is **Bodoni Moda**, a revival of Bodoni's Italian didone, with its optical-size axis held low on the name so the hairlines survive at 230px; text is set in **Jost**, and code in **JetBrains Mono**. The icon is the lighthouse on its rock, lit, on a night tile. All tokens live in [`src/app/globals.css`](src/app/globals.css); the scene's geometry and the beam are in [`src/lib/harbor.ts`](src/lib/harbor.ts).
 
 ## Architecture
 
@@ -45,14 +45,14 @@ src/
 ├── app/                 Routes (Next.js App Router) — the "pages" of atomic design
 ├── components/
 │   ├── atoms/           Button, Input, Icon, TextLink, Kbd…
-│   ├── molecules/       FormField, PeriodLabel, ChoiceChips, ThemeToggle…
-│   ├── organisms/       Hero, WovenName, CareerTable, ProjectIndex, SkillsExplorer, ContactForm, CommandPalette…
+│   ├── molecules/       FormField, PeriodLabel, ChoiceChips, Availability…
+│   ├── organisms/       Hero, HarborScene, CareerTable, ProjectIndex, SkillsExplorer, ContactForm, CommandPalette…
 │   ├── templates/       SiteShell, PageSection, PageIntro, ArticleLayout, StatusLayout
-│   └── providers/       Theme and command-center context
+│   └── providers/       Command-center context
 ├── content/             Site content: data/*.json and posts/*.md (edited at /keystatic), loaded and checked with zod
 ├── domain/              Entities and ports (interfaces) shared by every layer
-├── lib/                 Pure logic: dates, career timeline, headline notes, repo matching, skill evidence, weaving, commands
-├── server/              Use cases and adapters (GitHub, email, rate limiting, blog, social image)
+├── lib/                 Pure logic: dates, career timeline, headline notes, repo matching, skill evidence, the harbour scene, commands
+├── server/              Use cases and adapters (GitHub, email, rate limiting, blog)
 │   └── container.ts     Composition root — the only place concrete adapters are chosen
 ├── actions/             Server actions (thin HTTP adapters over use cases)
 ├── emails/              React Email template for the inbox notification

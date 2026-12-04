@@ -2,10 +2,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { SITE } from "@/config/site";
-import { PROFILE, RECOMMENDATIONS } from "@/content";
-import { annotateHeadline, resolveProofNotes } from "@/lib/proof";
-import { cellCoverage, wovenSvg } from "@/lib/weave";
-import { decodePng } from "@/server/og/png";
+import { PROFILE } from "@/content";
+import { buildHarbor, harborSvg } from "@/lib/harbor";
 
 /** Rendered once at build: nothing in the card depends on the request. */
 export const dynamic = "force-static";
@@ -13,81 +11,29 @@ export const dynamic = "force-static";
 const { colors } = SITE;
 
 const CARD = { width: 1200, height: 630 };
-/** The woven band: 34 warp threads at 7px, coarse enough to survive a thumbnail. */
-const BAND = { height: 238, pitch: 7 };
-const NAME = { size: 184, left: 73, top: 16 };
+/** The name in the sky; the lantern sits level with its middle. */
+const NAME = { size: 150, left: 72, top: 88 };
 
 const fromRoot = (...parts: string[]) => join(process.cwd(), ...parts);
 
-/** The headline as words, each carrying the note number that follows it. */
-function headlineWords() {
-  return annotateHeadline(PROFILE.headline, PROFILE.proof).flatMap(
-    (segment) => {
-      const words = segment.text.trim().split(/\s+/);
-      return words.map((word, index) => ({
-        word,
-        note: index === words.length - 1 ? segment.note : undefined,
-      }));
-    }
-  );
-}
-
 /**
- * The name woven into twill, as an SVG data URL. The name is set once in
- * white on black at its final size, read back, and reduced to one cell per
- * thread; the same weave as the home page then turns that into cloth.
- */
-async function wovenBand(heavy: Buffer) {
-  const lettering = new ImageResponse(
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        background: "#000",
-        color: "#fff",
-        paddingLeft: NAME.left,
-        paddingTop: NAME.top,
-        fontFamily: "Schibsted Grotesk",
-        fontSize: NAME.size,
-        fontWeight: 800,
-        lineHeight: 1,
-        letterSpacing: "-0.055em",
-      }}
-    >
-      {PROFILE.name}
-    </div>,
-    {
-      width: CARD.width,
-      height: BAND.height,
-      fonts: [{ name: "Schibsted Grotesk", data: heavy, weight: 800 }],
-    }
-  );
-  const { width, height, rgba } = decodePng(
-    new Uint8Array(await lettering.arrayBuffer())
-  );
-  const svg = wovenSvg({
-    ...cellCoverage(rgba, width, height, BAND.pitch),
-    pitch: BAND.pitch,
-  });
-  return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
-}
-
-/**
- * Social card, the hero in miniature: the name woven into a band of twill
- * over a selvedge, the photo pinned over the cloth, the headline with its
- * note markers, and the sources those markers point to.
+ * Social card, the home page in miniature: Genoa at night with the Lanterna
+ * on its rock, the beam crossing the city and lighting the name, the role
+ * under it, and the availability and address along the water.
  */
 export async function GET() {
   try {
-    const [regular, heavy, photo] = await Promise.all([
-      readFile(fromRoot("src/assets/fonts/schibsted-grotesk-500.ttf")),
-      readFile(fromRoot("src/assets/fonts/schibsted-grotesk-800.ttf")),
-      readFile(fromRoot("public", PROFILE.photo.src)),
+    const [bodoni, jost] = await Promise.all([
+      readFile(fromRoot("src/assets/fonts/bodoni-moda-500.ttf")),
+      readFile(fromRoot("src/assets/fonts/jost-400.ttf")),
     ]);
-    const photoUrl = `data:image/jpeg;base64,${photo.toString("base64")}`;
-    const bandUrl = await wovenBand(heavy);
-    const notes = resolveProofNotes(PROFILE.proof, RECOMMENDATIONS);
+    const scene = buildHarbor({
+      width: CARD.width,
+      height: CARD.height,
+      light: { x: 1090, y: NAME.top + NAME.size * 0.6 },
+      water: CARD.height * 0.82,
+    });
+    const art = `data:image/svg+xml;base64,${Buffer.from(harborSvg(scene)).toString("base64")}`;
     const host = new URL(PROFILE.website).host;
 
     return new ImageResponse(
@@ -96,130 +42,92 @@ export async function GET() {
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
           position: "relative",
-          background: colors.paper,
-          color: colors.ink,
-          fontFamily: "Schibsted Grotesk",
-          fontWeight: 500,
+          background: colors.nightDeep,
+          color: colors.moon,
+          fontFamily: "Jost",
         }}
       >
-        <img src={bandUrl} alt="" width={CARD.width} height={BAND.height} />
-        {/* Selvedge: ecru, a red line, ecru. */}
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ height: 3, background: colors.ecru }} />
-          <div style={{ height: 3, background: colors.accent }} />
-          <div style={{ height: 4, background: colors.ecru }} />
-        </div>
-
+        <img
+          src={art}
+          alt=""
+          width={CARD.width}
+          height={CARD.height}
+          style={{ position: "absolute", left: 0, top: 0 }}
+        />
         <div
           style={{
+            position: "absolute",
+            left: NAME.left,
+            top: NAME.top,
             display: "flex",
             flexDirection: "column",
-            flexGrow: 1,
-            padding: "38px 80px 46px",
           }}
         >
           <div
             style={{
-              display: "flex",
-              flexWrap: "wrap",
-              // The site hero's measure: the same three-line rag.
-              width: 600,
-              fontSize: 44,
-              lineHeight: 1.16,
+              fontFamily: "Bodoni Moda",
+              fontSize: NAME.size,
+              lineHeight: 1,
               letterSpacing: "-0.03em",
+              color: "#ffe9bd",
+              textShadow: "0 0 22px rgba(255, 175, 80, 0.6)",
             }}
           >
-            {headlineWords().map(({ word, note }, index) => (
-              <div
-                key={index}
-                style={{
-                  display: "flex",
-                  alignItems: "flex-start",
-                  marginRight: 11,
-                }}
-              >
-                <span>{word}</span>
-                {note ? (
-                  <span
-                    style={{
-                      marginLeft: 2,
-                      marginTop: 3,
-                      fontSize: 20,
-                      fontWeight: 800,
-                      letterSpacing: 0,
-                      color: colors.accent,
-                    }}
-                  >
-                    {String(note)}
-                  </span>
-                ) : null}
-              </div>
-            ))}
+            {PROFILE.name}
           </div>
-
           <div
             style={{
-              display: "flex",
-              gap: 44,
-              marginTop: "auto",
-              paddingTop: 18,
-              borderTop: `3px solid ${colors.ink}`,
-              fontSize: 24,
+              marginTop: 30,
+              fontSize: 32,
+              letterSpacing: "0.01em",
+              color: colors.mist,
             }}
           >
-            {notes.map((note) => (
-              <div key={note.number} style={{ display: "flex", gap: 10 }}>
-                <span style={{ color: colors.accent, fontWeight: 800 }}>
-                  {String(note.number)}
-                </span>
-                <span>{note.cite}</span>
-              </div>
-            ))}
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              marginTop: 12,
-              fontSize: 22,
-              color: colors.muted,
-            }}
-          >
-            <span>{`${PROFILE.role}, ${PROFILE.location.label}`}</span>
-            <span>{host}</span>
+            {`${PROFILE.role} in ${PROFILE.location.label}`}
           </div>
         </div>
-
-        {/* The photo, pinned over the cloth as on the home page. */}
-        <img
-          src={photoUrl}
-          alt=""
-          width={208}
-          height={260}
+        <div
           style={{
             position: "absolute",
-            left: 912,
-            top: 184,
-            borderRadius: 4,
-            border: `6px solid ${colors.paper}`,
-            objectFit: "cover",
-            boxShadow: "0 22px 44px -16px rgba(17, 26, 54, 0.55)",
+            left: NAME.left,
+            bottom: 40,
+            display: "flex",
+            alignItems: "center",
+            fontSize: 24,
+            color: colors.mist,
           }}
-        />
+        >
+          {PROFILE.availability.open ? (
+            <div style={{ display: "flex", alignItems: "center" }}>
+              <div
+                style={{
+                  width: 11,
+                  height: 11,
+                  borderRadius: 6,
+                  background: colors.harbour,
+                  boxShadow: "0 0 14px rgba(69, 224, 160, 0.75)",
+                  marginRight: 14,
+                }}
+              />
+              <span style={{ marginRight: 34 }}>
+                {PROFILE.availability.label}
+              </span>
+            </div>
+          ) : null}
+          <span style={{ color: "#8590b4" }}>{host}</span>
+        </div>
       </div>,
       {
         ...CARD,
         fonts: [
-          { name: "Schibsted Grotesk", data: regular, weight: 500 },
-          { name: "Schibsted Grotesk", data: heavy, weight: 800 },
+          { name: "Bodoni Moda", data: bodoni, weight: 500 },
+          { name: "Jost", data: jost, weight: 400 },
         ],
       }
     );
   } catch (error) {
-    console.error("OG image generation failed:", error);
-    return new Response("Failed to generate image", { status: 500 });
+    console.error("Failed to render the social image", error);
+    return new Response("Failed to render the social image", { status: 500 });
   }
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useTheme } from "next-themes";
 import {
   createContext,
   useCallback,
@@ -66,7 +65,6 @@ export function CommandCenterProvider({
 }: CommandCenterProviderProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const { resolvedTheme, setTheme } = useTheme();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const commandsRef = useRef<AppCommand[]>([]);
 
@@ -78,7 +76,7 @@ export function CommandCenterProvider({
         command.run();
       } else {
         toast.info(
-          `No command matches “${transcript}”. Try “show projects” or “toggle theme”.`
+          `No command matches “${transcript}”. Try “show projects” or “copy email”.`
         );
       }
     },
@@ -108,7 +106,6 @@ export function CommandCenterProvider({
   );
 
   const commands = useMemo(() => {
-    const isDarkTheme = resolvedTheme === "dark";
     const env: CommandEnvironment = {
       navigate,
       openExternal: (url) => {
@@ -122,22 +119,12 @@ export function CommandCenterProvider({
           .catch(() => toast.error(`Copy failed. The address is ${text}.`));
       },
       print: () => window.setTimeout(() => window.print(), 150),
-      toggleTheme: () => setTheme(isDarkTheme ? "light" : "dark"),
       toggleVoice: speech.toggle,
-      isDarkTheme,
       isListening: speech.listening,
       voiceSupported: speech.supported,
     };
     return buildCommands(env, { sections: HOME_SECTIONS, profile });
-  }, [
-    profile,
-    navigate,
-    resolvedTheme,
-    setTheme,
-    speech.listening,
-    speech.supported,
-    speech.toggle,
-  ]);
+  }, [profile, navigate, speech.listening, speech.supported, speech.toggle]);
 
   useEffect(() => {
     commandsRef.current = commands;

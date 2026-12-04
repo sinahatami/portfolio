@@ -1,8 +1,8 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { Button, Icon, TextLink } from "@/components/atoms";
-import type { EvidenceColumn, RankedSkill, SkillWithUsage } from "@/lib/skills";
+import type { RankedSkill } from "@/lib/skills";
 import { cn } from "@/lib/utils";
 
 interface SkillsExplorerProps {
@@ -10,155 +10,80 @@ interface SkillsExplorerProps {
   skills: RankedSkill[];
   /** Skills in the toolkit that no listed role or project uses yet. */
   unused: string[];
-  columns: { roles: EvidenceColumn[]; projects: EvidenceColumn[] };
-  /** Rows shown before "Show all". */
+  /** Windows shown before "Show all"; all of them by default. */
   initialCount?: number;
 }
 
 const plural = (count: number, word: string) =>
   `${count} ${word}${count === 1 ? "" : "s"}`;
 
+/** How brightly a window burns: a skill used in more places burns brighter. */
+const glow = (count: number) => (count >= 6 ? 3 : count >= 3 ? 2 : 1);
+
+const WINDOW = {
+  1: "border-[rgb(255_196_110/0.16)] bg-[linear-gradient(180deg,rgb(255_196_110/0.09),rgb(255_150_60/0.03)),#0b1534] text-foreground",
+  2: "border-[rgb(255_196_110/0.42)] bg-[linear-gradient(180deg,rgb(255_196_110/0.3),rgb(255_150_60/0.12)),#0b1534] text-white shadow-[0_0_18px_rgb(255_170_70/0.16)]",
+  3: "border-[#ffd58f] bg-[linear-gradient(180deg,#ffd58f,#f0a54a)] text-[#241500] shadow-[0_0_28px_rgb(255_170_70/0.35)]",
+} as const;
+
 /**
- * Skills as evidence: a matrix of skills against the roles and projects that
- * used them. Choosing a skill lists that evidence with links underneath.
+ * Skills as the lit windows of a building at night: each window is a skill,
+ * and the more roles and projects used it, the brighter it burns. Choosing
+ * one lists that evidence, with links, underneath.
  */
 export function SkillsExplorer({
   skills,
   unused,
-  columns,
-  initialCount = 12,
+  initialCount,
 }: SkillsExplorerProps) {
   const [selected, setSelected] = useState(skills[0]?.name ?? null);
   const [expanded, setExpanded] = useState(false);
-  const rows = expanded ? skills : skills.slice(0, initialCount);
+  const limit = initialCount ?? skills.length;
+  const shown = expanded ? skills : skills.slice(0, limit);
   const current = skills.find((skill) => skill.name === selected);
-  const groups = [
-    { id: "roles", label: "Roles", items: columns.roles },
-    { id: "projects", label: "Projects", items: columns.projects },
-  ].filter((group) => group.items.length > 0);
 
   return (
     <div>
-      <div className="relative -mx-5 overflow-x-auto px-5 pb-2 sm:mx-0 sm:px-0">
-        <table className="border-collapse text-[0.9375rem]">
-          <caption className="sr-only">
-            Skills, and the roles and projects that used each one
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col" className="bg-background sticky left-0 z-10">
-                <span className="sr-only">Skill</span>
-              </th>
-              <th scope="col">
-                <span className="sr-only">Uses</span>
-              </th>
-              {groups.map((group, index) => (
-                <Fragment key={group.id}>
-                  {index > 0 ? <td /> : null}
-                  {group.items.map((column) => (
-                    <th
-                      key={column.id}
-                      scope="col"
-                      title={column.title}
-                      className="w-9 min-w-9 p-0 align-bottom font-normal"
-                    >
-                      <div className="relative h-36">
-                        <span className="text-muted-foreground absolute bottom-1 left-1/2 w-[10.5rem] origin-bottom-left -rotate-[55deg] truncate text-left text-sm">
-                          {column.label}
-                        </span>
-                      </div>
-                    </th>
-                  ))}
-                </Fragment>
-              ))}
-            </tr>
-            <tr>
-              <td className="bg-background sticky left-0 z-10" />
-              <td />
-              {groups.map((group, index) => (
-                <Fragment key={group.id}>
-                  {index > 0 ? <td className="w-5" /> : null}
-                  <th
-                    scope="colgroup"
-                    colSpan={group.items.length}
-                    className="border-foreground border-b-2 pt-2 pb-1 pl-2 text-left text-[0.9375rem] font-semibold"
-                  >
-                    {group.label}
-                  </th>
-                </Fragment>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((skill) => {
-              const isSelected = skill.name === selected;
-              return (
-                <tr
-                  key={skill.name}
-                  onClick={() => setSelected(skill.name)}
+      <ul
+        aria-label="Skills, brighter where used more"
+        className="grid grid-cols-[repeat(auto-fill,minmax(9.25rem,1fr))] gap-2"
+      >
+        {shown.map((skill) => {
+          const level = glow(skill.count);
+          const isSelected = skill.name === selected;
+          return (
+            <li key={skill.name}>
+              <button
+                type="button"
+                aria-pressed={isSelected}
+                aria-label={`${skill.name}, ${plural(skill.count, "use")}`}
+                onClick={() => setSelected(skill.name)}
+                className={cn(
+                  "relative isolate flex min-h-16 w-full items-end justify-between gap-2 rounded-[2px] border px-3 py-2.5 text-left text-[0.9375rem] leading-tight transition-[filter,box-shadow] duration-300 hover:brightness-125",
+                  "before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-px before:bg-[rgb(4_9_23/0.35)]",
+                  WINDOW[level],
+                  isSelected &&
+                    "shadow-[0_0_0_2px_var(--color-lamp),0_0_36px_4px_rgb(255_180_80/0.45)]"
+                )}
+              >
+                <span>{skill.name}</span>
+                <span
+                  aria-hidden
                   className={cn(
-                    "group cursor-pointer",
-                    isSelected
-                      ? "bg-accent-wash [--loom-float:var(--color-accent)] [--loom-row:var(--color-accent-wash)]"
-                      : "hover:bg-muted hover:[--loom-row:var(--color-muted)]"
+                    "tabular text-xs font-medium",
+                    level === 3 ? "text-[#3a2400]" : "text-lamp-soft"
                   )}
                 >
-                  <th
-                    scope="row"
-                    className={cn(
-                      "sticky left-0 z-20 p-0 text-left font-semibold",
-                      isSelected
-                        ? "bg-accent-wash"
-                        : "bg-background group-hover:bg-muted"
-                    )}
-                  >
-                    <button
-                      type="button"
-                      aria-pressed={isSelected}
-                      aria-label={`${skill.name}, ${plural(skill.count, "use")}`}
-                      onClick={() => setSelected(skill.name)}
-                      className="block w-full py-2 pr-4 pl-2 text-left whitespace-nowrap sm:w-48"
-                    >
-                      {skill.name}
-                    </button>
-                  </th>
-                  <td
-                    aria-hidden
-                    className={cn(
-                      "tabular pr-4 text-right font-semibold",
-                      isSelected ? "text-accent" : "text-muted-foreground"
-                    )}
-                  >
-                    {skill.count}
-                  </td>
-                  {groups.map((group, index) => {
-                    const used = group.items.map((column) =>
-                      usedIn(skill, group.id, column.id)
-                    );
-                    return (
-                      <Fragment key={group.id}>
-                        {index > 0 ? <td /> : null}
-                        {group.items.map((column, at) => (
-                          <Cell
-                            key={column.id}
-                            used={used[at] ?? false}
-                            joinsLeft={used[at - 1] ?? false}
-                            joinsRight={used[at + 1] ?? false}
-                            selected={isSelected}
-                          />
-                        ))}
-                      </Fragment>
-                    );
-                  })}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                  {skill.count}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
 
-      {skills.length > initialCount ? (
-        <div className="mt-4" data-print="hide">
+      {skills.length > limit ? (
+        <div className="mt-6" data-print="hide">
           <Button
             variant="secondary"
             onClick={() => setExpanded((value) => !value)}
@@ -174,12 +99,12 @@ export function SkillsExplorer({
         </div>
       ) : null}
 
-      <div aria-live="polite" className="mt-10">
+      <div aria-live="polite" className="mt-12">
         {current ? <SkillEvidence skill={current} /> : null}
       </div>
 
       {unused.length > 0 ? (
-        <p className="text-muted-foreground mt-8 max-w-[70ch] text-[0.9375rem]">
+        <p className="text-dim mt-8 max-w-[70ch] text-[0.9375rem]">
           Also in the toolkit, not yet on a listed role or project:{" "}
           {unused.join(", ")}.
         </p>
@@ -188,53 +113,13 @@ export function SkillsExplorer({
   );
 }
 
-function usedIn(skill: SkillWithUsage, group: string, id: string) {
-  const list = group === "roles" ? skill.usage.roles : skill.usage.projects;
-  return list.some((item) => item.id === id);
-}
-
-function Cell({
-  used,
-  joinsLeft,
-  joinsRight,
-  selected,
-}: {
-  used: boolean;
-  joinsLeft: boolean;
-  joinsRight: boolean;
-  selected: boolean;
-}) {
-  return (
-    <td
-      className={cn(
-        "loom-cell h-10",
-        selected && "[--loom-weft:var(--color-accent)]"
-      )}
-    >
-      {used ? (
-        <>
-          <span
-            aria-hidden
-            className={cn(
-              "loom-float",
-              joinsLeft ? "-left-px rounded-l-none" : "left-[18%]",
-              joinsRight ? "-right-px rounded-r-none" : "right-[18%]"
-            )}
-          />
-          <span className="sr-only">Used</span>
-        </>
-      ) : null}
-    </td>
-  );
-}
-
 function SkillEvidence({ skill }: { skill: RankedSkill }) {
   const { roles, projects } = skill.usage;
   return (
-    <div className="border-foreground grid gap-x-10 gap-y-6 border-t-2 pt-5 md:grid-cols-[minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,2.4fr)]">
+    <div className="border-border grid gap-x-12 gap-y-6 border-t pt-7 md:grid-cols-[minmax(0,0.9fr)_minmax(0,0.8fr)_minmax(0,2.3fr)]">
       <div>
-        <h3 className="type-title text-2xl">{skill.name}</h3>
-        <p className="text-muted-foreground mt-1">
+        <h3 className="type-title text-[2.25rem] leading-none">{skill.name}</h3>
+        <p className="text-muted-foreground mt-2">
           {plural(roles.length, "role")} and{" "}
           {plural(projects.length, "project")}
         </p>
@@ -267,15 +152,11 @@ function EvidenceList({
   if (items.length === 0) return <div />;
   return (
     <div>
-      <h4 className="text-muted-foreground text-[0.9375rem] font-medium">
-        {title}
-      </h4>
-      <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+      <h4 className="text-dim text-[0.9375rem]">{title}</h4>
+      <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5">
         {items.map((item) => (
           <li key={item.id}>
-            <TextLink href={item.href} className="font-medium">
-              {item.label}
-            </TextLink>
+            <TextLink href={item.href}>{item.label}</TextLink>
           </li>
         ))}
       </ul>

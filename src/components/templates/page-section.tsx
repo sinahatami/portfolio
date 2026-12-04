@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 interface PageSectionProps {
   id: string;
   title: string;
-  /** One line that says what the section holds, set beside the title. */
+  /** One line that says what the section holds, set opposite the title. */
   description?: ReactNode;
   children: ReactNode;
   className?: string;
@@ -14,9 +14,8 @@ interface PageSectionProps {
 }
 
 /**
- * Section layout used across the home page: a heavy title with its
- * description on the same baseline, then the content. Structure inside the
- * section (rules, rows, columns) belongs to the content, not the frame.
+ * Section layout used across the home page: a large Bodoni title, with what
+ * the section holds set opposite it on the same baseline, then the content.
  */
 export function PageSection({
   id,
@@ -31,19 +30,21 @@ export function PageSection({
     <section
       id={id}
       aria-labelledby={titleId}
-      className={cn("pt-24 md:pt-32", className)}
+      className={cn("pt-28 md:pt-40", className)}
       {...(hideInPrint ? { "data-print": "hide" } : {})}
     >
       <Container>
-        <header className="mb-7 flex flex-wrap items-baseline gap-x-5 gap-y-2 md:mb-9">
+        <header className="mb-10 grid items-end gap-x-12 gap-y-4 md:mb-14 md:grid-cols-2">
           <h2
             id={titleId}
-            className="type-display text-[2.5rem] leading-none md:text-[3.25rem]"
+            className="type-display text-[clamp(3rem,6.4vw,6rem)] leading-[0.95]"
           >
             {title}
           </h2>
           {description ? (
-            <p className="text-muted-foreground text-lg">{description}</p>
+            <p className="text-muted-foreground max-w-[46ch] text-lg md:justify-self-end md:pb-2">
+              {description}
+            </p>
           ) : null}
         </header>
         {children}

@@ -1,10 +1,10 @@
 import Image from "next/image";
 import { Button, Container, TextLink } from "@/components/atoms";
-import { SocialLinks } from "@/components/molecules";
+import { Availability, SocialLinks } from "@/components/molecules";
 import type { Profile } from "@/domain/portfolio";
 import { annotateHeadline, type ResolvedProofNote } from "@/lib/proof";
 import { cn } from "@/lib/utils";
-import { WovenName } from "./woven-name";
+import { HarborScene } from "./harbor-scene";
 
 interface HeroProps {
   profile: Profile;
@@ -14,72 +14,71 @@ interface HeroProps {
 }
 
 /**
- * The name woven into a band of indigo twill, then the headline with a
- * numbered marker after each claim beside the photo, and the sources for
- * those claims in a row underneath.
+ * The name in the night sky over Genoa, lit by the lighthouse beam; then the
+ * photo beside the headline, with a numbered marker after each claim, and
+ * the sources for those claims in a row underneath.
  */
 export function Hero({ profile, intro, notes }: HeroProps) {
   const segments = annotateHeadline(profile.headline, profile.proof);
 
   return (
     <section id="about" aria-labelledby="about-title">
-      <WovenName
-        id="about-title"
+      <HarborScene
         name={profile.name}
-        className="pt-8 pb-16 sm:pt-12 sm:pb-24 md:pt-14 md:pb-32"
+        titleId="about-title"
+        line={`${profile.role} in ${profile.location.label}`}
+        next={{ href: "#introduction", label: "About me" }}
       />
-      <div aria-hidden className="selvedge h-2.5" />
 
-      <Container>
-        {/* Claim beside the photo; on small screens the intro and actions
-            run full width underneath, on wide ones they stay in the left
-            column while the photo spans its height. The photo is pinned to
-            the cloth: it rises into the band above. Placement is explicit
-            (`grid-column: 1`, `grid-row: 1 / span 3`): a bare row span would
-            reset the photo's start row and let auto-placement move the
-            intro into the photo's column. */}
-        <div className="grid grid-cols-[minmax(0,1fr)_6.5rem] gap-x-5 sm:grid-cols-[minmax(0,1fr)_11rem] md:grid-rows-[auto_auto_1fr] md:gap-x-16 lg:grid-cols-[minmax(0,1fr)_15rem]">
-          <p className="col-start-1 row-start-1 mt-8 max-w-[20ch] text-[clamp(1.75rem,3.4vw,2.875rem)] leading-[1.1] font-medium tracking-[-0.03em] md:mt-12">
-            {segments.map((segment) => (
-              <span key={segment.text}>
-                {segment.text}
-                {segment.note ? <NoteMarker number={segment.note} /> : null}
-              </span>
-            ))}
-          </p>
-          <p className="text-muted-foreground col-span-2 mt-5 max-w-[48ch] text-lg md:col-[1]">
-            {profile.role},{" "}
-            <span className="whitespace-nowrap">
-              <TextLink
-                href={profile.location.mapUrl}
-                showExternalIcon={false}
-                className="text-muted-foreground"
-              >
-                {profile.location.label}
-              </TextLink>
-              .
-            </span>{" "}
-            {intro}
-          </p>
-          <div
-            className="col-span-2 mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 md:col-[1]"
-            data-print="hide"
-          >
-            <Button asChild size="lg">
-              <a href="#contact">Get in touch</a>
-            </Button>
-            <SocialLinks socials={profile.socials} className="font-medium" />
-          </div>
-
-          <div className="bg-muted ring-background relative col-start-2 row-start-1 -mt-10 aspect-[4/5] self-start overflow-hidden rounded-[4px] shadow-[0_1px_2px_rgb(17_26_54/0.25),0_22px_44px_-16px_rgb(17_26_54/0.55)] ring-4 sm:-mt-16 sm:ring-6 md:row-[1/span_3] md:-mt-24">
-            <Image
-              src={profile.photo.src}
-              alt={profile.photo.alt}
-              fill
-              priority
-              sizes="(min-width: 1024px) 240px, (min-width: 640px) 176px, 104px"
-              className="object-cover object-[50%_30%]"
+      <Container id="introduction" className="pt-20 md:pt-32">
+        {/* Photo first on wide screens, beside the claim; on phones it sits
+            above, smaller, and the text runs full width. */}
+        <div className="grid items-center gap-x-16 gap-y-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-24">
+          <figure className="relative w-full max-w-[18rem] md:max-w-[27rem] md:justify-self-center">
+            <div
+              aria-hidden
+              className="absolute -inset-[18%] -z-10 bg-[radial-gradient(closest-side,rgb(255_170_70/0.2),transparent)]"
             />
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[2px] shadow-[0_0_0_1px_rgb(255_220_160/0.3),0_0_0_10px_rgb(10_20_48/0.9),0_0_0_11px_rgb(255_196_110/0.18),0_40px_90px_-20px_rgb(0_0_0/0.8)]">
+              <Image
+                src={profile.photo.src}
+                alt={profile.photo.alt}
+                fill
+                sizes="(min-width: 768px) 27rem, 18rem"
+                className="object-cover object-[50%_30%] brightness-[0.94] contrast-[1.03] saturate-[0.85]"
+              />
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_35%,transparent_55%,rgb(6_12_36/0.55))]"
+              />
+            </div>
+          </figure>
+
+          <div>
+            <p className="type-display max-w-[18ch] text-[clamp(2.125rem,4.2vw,3.875rem)] leading-[1.08] tracking-[-0.015em]">
+              {segments.map((segment) => (
+                <span key={segment.text}>
+                  {segment.text}
+                  {segment.note ? <NoteMarker number={segment.note} /> : null}
+                </span>
+              ))}
+            </p>
+            <p className="text-muted-foreground mt-7 max-w-[52ch] text-[1.1875rem] leading-relaxed">
+              {intro}
+            </p>
+            <Availability
+              availability={profile.availability}
+              className="mt-6 lg:hidden"
+            />
+            <div
+              className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4"
+              data-print="hide"
+            >
+              <Button asChild size="lg">
+                <a href="#contact">Get in touch</a>
+              </Button>
+              <SocialLinks socials={profile.socials} />
+            </div>
           </div>
         </div>
 
@@ -89,13 +88,14 @@ export function Hero({ profile, intro, notes }: HeroProps) {
   );
 }
 
+/** A claim's note number, lit like the lamp. */
 function NoteMarker({ number }: { number: number }) {
   return (
-    <sup className="top-0 ml-[0.04em] align-[1.05em] text-[0.42em] leading-none font-bold">
+    <sup className="top-0 ml-[0.05em] align-[1.1em] font-sans text-[0.36em] leading-none font-medium">
       <a
         href={`#note-${number}`}
         aria-label={`Note ${number}`}
-        className="text-accent rounded-sm px-[0.12em] hover:underline"
+        className="text-lamp hover:text-lamp-soft rounded-sm px-[0.12em] [text-shadow:0_0_12px_rgb(255_181_71/0.6)]"
       >
         {number}
       </a>
@@ -105,30 +105,38 @@ function NoteMarker({ number }: { number: number }) {
 
 function ProofNotes({ notes }: { notes: ResolvedProofNote[] }) {
   return (
-    <div className="mt-12 md:mt-16">
+    <div className="mt-16 md:mt-24">
       <ol
         aria-label="Sources"
-        className="border-foreground grid gap-x-10 gap-y-6 border-t-2 pt-5 md:grid-cols-3"
+        className="border-border grid gap-x-10 gap-y-7 border-t pt-7 md:grid-cols-3"
       >
         {notes.map((note) => (
           <li
             key={note.number}
             id={`note-${note.number}`}
-            className="target:animate-mark -mx-2 grid grid-cols-[1.5rem_minmax(0,1fr)] rounded-sm px-2 py-1 text-[0.96875rem] leading-normal"
+            className="target:animate-mark -mx-3 grid grid-cols-[1.75rem_minmax(0,1fr)] rounded-md px-3 py-2 text-[0.96875rem] leading-normal"
           >
-            <span aria-hidden className="text-accent tabular font-bold">
+            <span
+              aria-hidden
+              className="text-lamp tabular font-medium [text-shadow:0_0_12px_rgb(255_181_71/0.5)]"
+            >
               {note.number}
             </span>
             <div>
-              <p className={cn("font-semibold", note.quote && "text-balance")}>
+              <p
+                className={cn(
+                  "text-foreground",
+                  note.quote
+                    ? "type-quote text-[1.1875rem] leading-snug text-balance"
+                    : "font-medium"
+                )}
+              >
                 {note.quote ? `“${note.title}”` : note.title}
               </p>
               {note.body ? (
-                <p className={cn(note.quote && "text-muted-foreground mt-1")}>
-                  {note.body}
-                </p>
+                <p className="text-muted-foreground mt-1.5">{note.body}</p>
               ) : null}
-              <p className="mt-1.5" data-print="hide">
+              <p className="mt-2" data-print="hide">
                 <TextLink href={note.link.href}>{note.link.label}</TextLink>
               </p>
             </div>

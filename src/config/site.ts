@@ -13,14 +13,14 @@ export const SITE = {
     "sinahatami",
   /** Brand colours shared by metadata, the manifest and the OG image. */
   colors: {
-    paper: "#ffffff",
-    ink: "#16203d",
-    night: "#0d142b",
-    muted: "#525d7c",
-    rule: "#d7dcea",
-    accent: "#c8102e",
-    denim: "#1a2850",
-    denimDeep: "#111a36",
-    ecru: "#efe8d8",
+    night: "#0a1430",
+    nightDeep: "#040917",
+    nightHigh: "#18275a",
+    moon: "#e8ecf6",
+    mist: "#a3aecb",
+    rule: "#1f2d5c",
+    lamp: "#ffb547",
+    lampSoft: "#ffdc9c",
+    harbour: "#45e0a0",
   },
 } as const;

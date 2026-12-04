@@ -59,15 +59,6 @@ export function buildCommands(
       run: () => env.openExternal(`mailto:${profile.email}`),
     },
     {
-      id: "toggle-theme",
-      label: env.isDarkTheme ? "Switch to light theme" : "Switch to dark theme",
-      group: "Actions",
-      icon: env.isDarkTheme ? "sun" : "moon",
-      keywords: ["theme", "dark", "light", "appearance"],
-      voicePhrases: ["toggle theme", "dark mode", "light mode"],
-      run: env.toggleTheme,
-    },
-    {
       id: "print",
       label: "Print resume",
       group: "Actions",

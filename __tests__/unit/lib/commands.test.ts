@@ -14,9 +14,7 @@ function createEnv(
     openExternal: vi.fn(),
     copyText: vi.fn(),
     print: vi.fn(),
-    toggleTheme: vi.fn(),
     toggleVoice: vi.fn(),
-    isDarkTheme: false,
     isListening: false,
     voiceSupported: true,
     ...overrides,
@@ -40,17 +38,18 @@ describe("buildCommands", () => {
   });
 
   it("reflects environment state in labels and availability", () => {
-    const dark = buildCommands(
-      createEnv({ isDarkTheme: true, voiceSupported: false }),
-      {
-        sections: HOME_SECTIONS,
-        profile: PROFILE,
-      }
+    const listening = buildCommands(createEnv({ isListening: true }), {
+      sections: HOME_SECTIONS,
+      profile: PROFILE,
+    });
+    expect(listening.find((c) => c.id === "toggle-voice")?.label).toBe(
+      "Stop voice control"
     );
-    expect(dark.find((c) => c.id === "toggle-theme")?.label).toBe(
-      "Switch to light theme"
-    );
-    expect(dark.some((c) => c.id === "toggle-voice")).toBe(false);
+    const unsupported = buildCommands(createEnv({ voiceSupported: false }), {
+      sections: HOME_SECTIONS,
+      profile: PROFILE,
+    });
+    expect(unsupported.some((c) => c.id === "toggle-voice")).toBe(false);
   });
 
   it("delegates side effects to the injected environment", () => {
@@ -78,7 +77,7 @@ describe("matchVoiceCommand", () => {
     ["go to experience", "go-experience"],
     ["contact me", "go-contact"],
     ["can you copy email", "copy-email"],
-    ["Toggle theme!", "toggle-theme"],
+    ["Print resume!", "print"],
     ["open GitHub", "open-github"],
   ])("“%s” → %s", (transcript, id) => {
     expect(matchVoiceCommand(transcript, commands)?.id).toBe(id);

@@ -27,8 +27,8 @@ class MockIntersectionObserver {
 }
 vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
 
-// jsdom has no layout, so a ResizeObserver never fires (the woven name then
-// keeps its heading text and never reaches for a canvas).
+// jsdom has no layout, so a ResizeObserver never fires (the harbour scene
+// then keeps the name as text and never draws).
 class MockResizeObserver {
   observe = vi.fn();
   unobserve = vi.fn();
@@ -37,4 +37,9 @@ class MockResizeObserver {
 vi.stubGlobal("ResizeObserver", MockResizeObserver);
 
 window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+
+// jsdom has no canvas; say so quietly instead of logging "not implemented".
+HTMLCanvasElement.prototype.getContext = vi.fn(
+  () => null
+) as unknown as typeof HTMLCanvasElement.prototype.getContext;
 Element.prototype.scrollIntoView = vi.fn();

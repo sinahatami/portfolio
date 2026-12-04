@@ -1,22 +1,22 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 /*
- * Design tokens: "Bleu de Gênes".
- * Genoa's indigo cloth gave jeans their name, and the jacquard loom's punched
- * cards came before the computer. The site is set like a woven label: an
- * indigo waistband, the name woven into twill at the top, a red selvedge
- * line under it, then plain white pages in indigo ink. Selvedge red stays
- * reserved for evidence markers, selection and focus.
- * Type: Schibsted Grotesk for everything, from the woven name to captions.
- * Scale: 12/14/16/17/18/21/24/36/44/48/60/72.
+ * Design tokens: "Lanterna".
+ * Genoa at night, seen from the sea. The Lanterna, the city's lighthouse,
+ * sweeps its beam across the sky and lights the name as it passes. The whole
+ * site is that night: deep navy pages in moonlight ink. Lamp light is kept
+ * for what you attend to (the active nav item, focus, links on hover, the
+ * headline's note markers, the sweep of light across a row). Harbour green
+ * means one thing: open to new roles.
+ * Type: Bodoni Moda for display, Jost for text, JetBrains Mono for code.
  * `static`: emit every token, since some are read only via inline styles.
  */
 @theme static {
-  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bodoni), "Bodoni 72", Didot, ui-serif, serif;
+  --font-display-italic:
+    var(--font-bodoni-italic), "Bodoni 72", Didot, ui-serif, serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
   --text-xs: 0.75rem;
@@ -40,46 +40,51 @@
   --text-6xl: 4.5rem;
   --text-6xl--line-height: 0.95;
 
-  /* White page, indigo ink. */
-  --color-background: #ffffff;
-  --color-surface: #ffffff;
-  --color-foreground: #16203d;
-  --color-muted: #eef1f8;
-  --color-muted-foreground: #525d7c;
-  --color-border: #d7dcea;
-  --color-primary: #1a2850;
-  --color-primary-foreground: #f3eee3;
-  --color-link: #16203d;
+  /* The night: navy pages, moonlight ink. */
+  --color-background: #0a1430;
+  --color-surface: #0d1939;
+  --color-foreground: #e8ecf6;
+  --color-muted: #111d42;
+  --color-muted-foreground: #a3aecb;
+  --color-dim: #8590b4;
+  --color-border: #1f2d5c;
+  --color-primary: #ffb547;
+  --color-primary-foreground: #1b1300;
+  --color-link: #e8ecf6;
 
-  /* Selvedge red: evidence markers, the selected row, focus. */
-  --color-accent: #c8102e;
-  --color-accent-foreground: #ffffff;
-  --color-accent-wash: #fbe9ec;
-  --color-ring: #c8102e;
-  --color-highlight: #fbe9ec;
-  --color-highlight-foreground: #16203d;
-  --color-destructive: #b3261e;
+  /* Lamp light: markers, the active item, focus, hover. */
+  --color-accent: #ffb547;
+  --color-accent-foreground: #1b1300;
+  --color-accent-wash: #2b2a3d;
+  --color-ring: #ffb547;
+  --color-highlight: #6b5326;
+  --color-highlight-foreground: #fff7e8;
+  --color-destructive: #ff8d84;
 
-  /* The cloth itself: the same in both themes. */
-  --color-denim: #1a2850;
-  --color-denim-deep: #111a36;
-  --color-ecru: #efe8d8;
-  --color-selvedge: #c8102e;
+  /* The scene itself. */
+  --color-night-0: #040917;
+  --color-night-1: #0a1430;
+  --color-night-2: #101d44;
+  --color-night-3: #18275a;
+  --color-lamp: #ffb547;
+  --color-lamp-soft: #ffdc9c;
+  --color-harbour: #45e0a0;
+  --color-beacon: #ff5b4f;
 
-  /* Sequential indigo, for charts such as the GitHub language bar. */
-  --color-series-1: #16203d;
-  --color-series-2: #3b4d85;
-  --color-series-3: #6b7db0;
-  --color-series-4: #9eabd0;
-  --color-series-5: #cdd4ea;
+  /* Lamp light in five strengths, for charts such as the language bar. */
+  --color-series-1: #ffe2a8;
+  --color-series-2: #ffb547;
+  --color-series-3: #d98a3a;
+  --color-series-4: #a3aecb;
+  --color-series-5: #5b6b9e;
 
   --radius-sm: 3px;
   --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-lg: 10px;
 
   --animate-mark: mark 1600ms ease-out;
 
-  /* A note that was just jumped to flashes its wash, then settles. */
+  /* A note that was just jumped to glows, then settles. */
   @keyframes mark {
     from {
       background-color: var(--color-accent-wash);
@@ -90,68 +95,12 @@
   }
 }
 
-.dark {
-  --color-background: #0d142b;
-  --color-surface: #121a35;
-  --color-foreground: #ebe6da;
-  --color-muted: #161f3d;
-  --color-muted-foreground: #a3acc7;
-  --color-border: #263157;
-  --color-primary: #ebe6da;
-  --color-primary-foreground: #111a36;
-  --color-link: #ebe6da;
-
-  --color-accent: #ff5d6e;
-  --color-accent-foreground: #0d142b;
-  --color-accent-wash: #3b1a2c;
-  --color-ring: #ff5d6e;
-  --color-highlight: #3b1a2c;
-  --color-highlight-foreground: #ebe6da;
-  --color-destructive: #ff8a80;
-
-  --color-series-1: #ebe6da;
-  --color-series-2: #b9c0d8;
-  --color-series-3: #8692b6;
-  --color-series-4: #5b6890;
-  --color-series-5: #3a4670;
-}
-
-/*
- * Denim: the header, the hero band, the footer and the mobile menu. The
- * tokens are re-pointed for everything inside, so atoms and molecules work
- * on the cloth unchanged, in either theme.
- */
-@layer components {
-  .scheme-denim {
-    --color-background: var(--color-denim-deep);
-    --color-surface: var(--color-denim-deep);
-    --color-foreground: var(--color-ecru);
-    --color-muted: #1f2b55;
-    --color-muted-foreground: #aab3d0;
-    --color-border: #2b3a6b;
-    --color-primary: var(--color-ecru);
-    --color-primary-foreground: var(--color-denim-deep);
-    --color-link: var(--color-ecru);
-    --color-accent: #ff5d6e;
-    --color-accent-foreground: var(--color-denim-deep);
-    --color-accent-wash: #3b1a2c;
-    --color-ring: #ff5d6e;
-    --color-highlight: #3b4d85;
-    --color-highlight-foreground: var(--color-ecru);
-    color: var(--color-foreground);
-    background-color: var(--color-background);
-  }
-}
-
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
-    color-scheme: light;
-  }
-
-  html.dark {
     color-scheme: dark;
+    background-color: var(--color-night-0);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -163,24 +112,11 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-size: 1.0625rem;
-    line-height: 1.6;
-    /* Kerning off: this face's kerning pushes "t," "g," and "g" + letter
-       apart, which reads as a stray space at text sizes. Its default
-       spacing holds up unkerned at every size used here, display included. */
-    font-feature-settings:
-      "kern" 0,
-      "liga",
-      "calt";
+    line-height: 1.65;
   }
 
   * {
     @apply border-border;
-  }
-
-  /* Chrome sets list markers in tabular figures, which in this face widens
-     the full stop ("1 ."). */
-  ::marker {
-    font-variant-numeric: normal;
   }
 
   /* Code reads as typed: no "=>" turning into an arrow, no joined glyphs. */
@@ -225,122 +161,250 @@
 }
 
 @layer utilities {
-  /* Display type: heavy and set tight; the larger it gets, the tighter. */
+  /* Display type: Bodoni at its optical size; the larger, the finer. */
   .type-display {
     font-family: var(--font-display);
-    font-weight: 800;
-    letter-spacing: -0.035em;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  /* The name in the sky: a lower optical size keeps the hairlines (the
+     crossbar of the H) visible at 200px. */
+  .type-name {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-variation-settings: "opsz" 28;
+    letter-spacing: -0.03em;
   }
 
   .type-title {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-weight: 400;
+    letter-spacing: -0.01em;
   }
 
-  /* Figures that line up in columns. Not set globally: in this face the
-     tabular feature also widens full stops and commas. */
+  .type-quote {
+    font-family: var(--font-display-italic);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  /* Figures that line up in columns. */
   .tabular {
     font-variant-numeric: tabular-nums;
   }
 
-  /* Twill, drawn in CSS: the band's texture until the loom has woven it,
-     and its only texture without scripts. */
-  .twill {
-    background-color: var(--color-denim);
-    background-image: repeating-linear-gradient(
-      -45deg,
-      rgb(255 255 255 / 0.06) 0 1px,
-      transparent 1px 4px
-    );
-  }
-
-  /* The finished edge of the cloth: ecru, a red line, ecru, with the weave
-     showing through as fine ticks. */
-  .selvedge {
-    background-image:
-      repeating-linear-gradient(
-        90deg,
-        rgb(17 26 54 / 0.12) 0 1px,
-        transparent 1px 3px
-      ),
-      linear-gradient(
-        to bottom,
-        var(--color-ecru) 0 3px,
-        var(--color-selvedge) 3px 6px,
-        var(--color-ecru) 6px 100%
-      );
+  /* Lamp light on text: the lit name and the lit window numbers. */
+  .text-glow {
+    text-shadow:
+      0 0 0.06em rgb(255 200 120 / 0.9),
+      0 0 0.28em rgb(255 170 70 / 0.45);
   }
 }
 
-/* With scripts on, the woven name replaces the heading's own glyphs, which
-   stay in place (transparent) for selection, search and screen readers.
-   Unlayered on purpose, so it wins over the heading's colour utility. */
-.js .woven-title {
-  color: transparent;
-}
-
-/*
- * The skills loom: each skill row is a weft thread, each role or project
- * column a warp thread. Unused crossings show the warp passing over the weft
- * (a small break in the weft); where the skill was used, the weft floats
- * over the warp, and neighbouring uses join into one long float.
- */
 @layer components {
-  .loom-cell {
+  /*
+   * A sweep of light across a row or card when it's pointed at or focused.
+   * The light always arrives from the right, where the lighthouse stands.
+   */
+  .sweep {
     position: relative;
-    --loom-weft: var(--color-border);
+    isolation: isolate;
   }
 
-  .loom-cell::before,
-  .loom-cell::after {
+  /* The band of light is a third of a gradient three times the box wide;
+     moving the gradient carries the band across without spilling out. */
+  .sweep::before {
     content: "";
     position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+        100deg,
+        transparent 0 40%,
+        rgb(255 196 110 / 0.1) 46%,
+        rgb(255 220 160 / 0.2) 50%,
+        rgb(255 196 110 / 0.1) 54%,
+        transparent 60% 100%
+      )
+      no-repeat;
+    background-size: 300% 100%;
+    background-position: 100% 0;
   }
 
-  /* Weft. */
-  .loom-cell::before {
-    inset-inline: 0;
-    top: 50%;
-    height: 2px;
-    translate: 0 -50%;
-    background: var(--loom-weft);
+  @media (prefers-reduced-motion: no-preference) {
+    .sweep:hover::before,
+    .sweep:focus-within::before,
+    .sweep[data-lit="true"]::before {
+      animation: sweep 1.1s cubic-bezier(0.3, 0.6, 0.3, 1) forwards;
+    }
   }
 
-  /* Warp, crossing over the weft with a hairline of row colour each side. */
-  .loom-cell::after {
-    inset-block: 0;
-    left: 50%;
-    width: 2px;
-    translate: -50% 0;
-    background: var(--color-border);
-    box-shadow:
-      -2px 0 0 var(--loom-row, var(--color-background)),
-      2px 0 0 var(--loom-row, var(--color-background));
-  }
-
-  .loom-float {
-    position: absolute;
-    z-index: 1;
-    top: 50%;
-    height: 0.625rem;
-    translate: 0 -50%;
+  /* The harbour light beside "Open to new roles". */
+  .harbour-light {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
     border-radius: 999px;
-    background: var(--loom-float, var(--color-foreground));
-    box-shadow:
-      inset 0 1.5px 0 rgb(255 255 255 / 0.22),
-      inset 0 -2px 0 rgb(0 0 0 / 0.22);
+    background: var(--color-harbour);
+    box-shadow: 0 0 12px 2px rgb(69 224 160 / 0.6);
+    animation: harbour 3s infinite;
+  }
+
+  /*
+   * The name, lit by the beam: a copy of the heading over it, shown only
+   * inside the beam. The scene moves the cone with custom properties.
+   */
+  .name-lit {
+    --px: 120%;
+    --py: 50%;
+    --half: 12deg;
+    --len: 0px;
+    --lit: 0;
+    color: #ffe9bd;
+    opacity: var(--lit);
+    pointer-events: none;
+    text-shadow:
+      0 0 0.06em rgb(255 200 120 / 0.9),
+      0 0 0.28em rgb(255 170 70 / 0.45);
+    -webkit-mask-image:
+      conic-gradient(
+        from calc(270deg - var(--half)) at var(--px) var(--py),
+        transparent 0deg,
+        #000 calc(var(--half) * 0.85),
+        #000 calc(var(--half) * 1.15),
+        transparent calc(var(--half) * 2)
+      ),
+      radial-gradient(
+        circle at var(--px) var(--py),
+        #000 calc(var(--len) * 0.72),
+        transparent var(--len)
+      );
+    -webkit-mask-composite: source-in;
+    mask-image:
+      conic-gradient(
+        from calc(270deg - var(--half)) at var(--px) var(--py),
+        transparent 0deg,
+        #000 calc(var(--half) * 0.85),
+        #000 calc(var(--half) * 1.15),
+        transparent calc(var(--half) * 2)
+      ),
+      radial-gradient(
+        circle at var(--px) var(--py),
+        #000 calc(var(--len) * 0.72),
+        transparent var(--len)
+      );
+    mask-composite: intersect;
+  }
+
+  /* Lit windows in the town: a few go dark now and then. */
+  .town-flicker {
+    animation: flicker var(--d, 9s) var(--delay, 0s) infinite steps(1);
+  }
+
+  /* Warning lights on the cranes and the harbour entrance. */
+  .town-blink {
+    animation: blink var(--d, 2.4s) var(--delay, 0s) infinite;
+  }
+
+  /* Light cutting through the footer's horizon, like the lantern far off. */
+  .horizon-lamp {
+    animation: lamp 9s infinite;
   }
 }
 
-/* Light catching the cloth under the pointer. */
-.woven-sheen {
-  background: radial-gradient(
-    24rem circle at var(--sheen-x, -100rem) var(--sheen-y, -100rem),
-    rgb(255 255 255 / 0.28),
-    transparent 70%
-  );
-  mix-blend-mode: soft-light;
+@keyframes sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+@keyframes harbour {
+  0%,
+  60%,
+  100% {
+    opacity: 1;
+  }
+  70%,
+  90% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  46% {
+    opacity: 0.15;
+  }
+  52% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes lamp {
+  0%,
+  86%,
+  100% {
+    box-shadow: 0 0 18px 6px rgb(255 190 100 / 0.55);
+  }
+  90% {
+    box-shadow: 0 0 80px 34px rgb(255 214 150 / 0.75);
+  }
+  93% {
+    box-shadow: 0 0 18px 6px rgb(255 190 100 / 0.55);
+  }
+  96% {
+    box-shadow: 0 0 70px 28px rgb(255 214 150 / 0.7);
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .town-flicker,
+  .town-blink,
+  .harbour-light,
+  .horizon-lamp {
+    animation: none;
+  }
 }
 
 /* Article typography, tied to the design tokens. */
@@ -349,41 +413,35 @@
   --tw-prose-headings: var(--color-foreground);
   --tw-prose-lead: var(--color-muted-foreground);
   --tw-prose-links: var(--color-link);
-  --tw-prose-bold: var(--color-foreground);
+  --tw-prose-bold: #ffffff;
   --tw-prose-counters: var(--color-muted-foreground);
-  --tw-prose-bullets: var(--color-border);
+  --tw-prose-bullets: var(--color-dim);
   --tw-prose-hr: var(--color-border);
   --tw-prose-quotes: var(--color-foreground);
   --tw-prose-quote-borders: var(--color-accent);
   --tw-prose-captions: var(--color-muted-foreground);
-  --tw-prose-code: var(--color-foreground);
+  --tw-prose-code: var(--color-lamp-soft);
   --tw-prose-pre-code: #e6e9f2;
-  --tw-prose-pre-bg: #16203d;
+  --tw-prose-pre-bg: #060c22;
   --tw-prose-th-borders: var(--color-border);
   --tw-prose-td-borders: var(--color-border);
-}
-
-.dark .prose {
-  --tw-prose-pre-bg: #080d1e;
 }
 
 /* Toast notifications (react-toastify) restyled with the tokens. */
 :root {
   --toastify-font-family: var(--font-sans);
-  --toastify-color-light: var(--color-surface);
   --toastify-color-dark: var(--color-surface);
-  --toastify-text-color-light: var(--color-foreground);
   --toastify-text-color-dark: var(--color-foreground);
-  --toastify-color-success: var(--color-foreground);
+  --toastify-color-success: var(--color-harbour);
   --toastify-color-error: var(--color-destructive);
-  --toastify-color-progress-light: var(--color-accent);
+  --toastify-color-info: var(--color-lamp);
   --toastify-color-progress-dark: var(--color-accent);
 }
 
 .Toastify__toast {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  box-shadow: 0 8px 24px -12px rgb(17 26 54 / 0.35);
+  box-shadow: 0 16px 40px -16px rgb(0 0 0 / 0.7);
   font-size: var(--text-sm);
   min-height: 0;
 }
@@ -399,27 +457,27 @@
     color: #000 !important;
   }
 
-  [data-print="hide"] {
-    display: none !important;
-  }
-
-  /* The woven band prints as the plain name in black. */
-  .twill {
-    background: none !important;
-  }
-
-  .twill canvas,
-  .woven-sheen,
-  .selvedge {
-    display: none !important;
-  }
-
-  .woven-title {
+  /* The night prints as paper: no scene, the name in black. */
+  *,
+  *::before,
+  *::after {
     color: #000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    border-color: #bbb !important;
+  }
+
+  [data-print="hide"],
+  [data-scene] {
+    display: none !important;
+  }
+
+  .name-lit {
+    display: none !important;
   }
 
   a {
-    color: inherit !important;
     text-decoration: none !important;
   }
 
