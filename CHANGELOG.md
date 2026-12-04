@@ -1,3 +1,9 @@
+# [1.6.0](https://github.com/sinahatami/portfolio/compare/v1.5.1...v1.6.0) (2026-12-04)
+
+### Features
+
+- light the name with the Lanterna over Genoa at night ([6bcf524](https://github.com/sinahatami/portfolio/commit/6bcf5247d01b8c64eb4c4e7d26fd631622afba3b))
+
 ## [1.5.1](https://github.com/sinahatami/portfolio/compare/v1.5.0...v1.5.1) (2026-11-30)
 
 ### Bug Fixes
