@@ -1,3 +1,9 @@
+# [1.7.0](https://github.com/sinahatami/portfolio/compare/v1.6.0...v1.7.0) (2026-12-05)
+
+### Features
+
+- add a day theme, tooltips and a lantern cursor ([648be40](https://github.com/sinahatami/portfolio/commit/648be40df1fc88787bbd54d4e0f2c0c074004ae9))
+
 # [1.6.0](https://github.com/sinahatami/portfolio/compare/v1.5.1...v1.6.0) (2026-12-04)
 
 ### Features
