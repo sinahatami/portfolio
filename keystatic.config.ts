@@ -174,8 +174,15 @@ export default config({
           multiline: true,
         }),
         location: fields.object(
-          { label: required("Location"), mapUrl: requiredUrl("Map link") },
-          { label: "Location", layout: [6, 6] }
+          {
+            label: required("Location"),
+            mapUrl: requiredUrl("Map link"),
+            timeZone: required("Time zone", {
+              description:
+                "A time zone name such as Europe/Rome, for the local time in the contact section.",
+            }),
+          },
+          { label: "Location", layout: [4, 4, 4] }
         ),
         availability: fields.object(
           {

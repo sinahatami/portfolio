@@ -21,6 +21,7 @@ import {
   type CommandProfile,
 } from "@/lib/commands";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
+import { switchTheme, useTheme } from "@/hooks/use-theme";
 
 interface CommandCenterValue {
   commands: AppCommand[];
@@ -67,6 +68,7 @@ export function CommandCenterProvider({
   const pathname = usePathname();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const commandsRef = useRef<AppCommand[]>([]);
+  const theme = useTheme();
 
   const speech = useSpeechRecognition({
     onFinalTranscript: (transcript) => {
@@ -108,6 +110,12 @@ export function CommandCenterProvider({
   const commands = useMemo(() => {
     const env: CommandEnvironment = {
       navigate,
+      scrollToTop: () => {
+        const reduce = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+        window.scrollTo({ top: 0, behavior: reduce ? "instant" : "smooth" });
+      },
       openExternal: (url) => {
         if (url.startsWith("mailto:")) window.location.href = url;
         else window.open(url, "_blank", "noopener,noreferrer");
@@ -119,12 +127,21 @@ export function CommandCenterProvider({
           .catch(() => toast.error(`Copy failed. The address is ${text}.`));
       },
       print: () => window.setTimeout(() => window.print(), 150),
+      toggleTheme: () => switchTheme(theme === "light" ? "dark" : "light"),
+      theme,
       toggleVoice: speech.toggle,
       isListening: speech.listening,
       voiceSupported: speech.supported,
     };
     return buildCommands(env, { sections: HOME_SECTIONS, profile });
-  }, [profile, navigate, speech.listening, speech.supported, speech.toggle]);
+  }, [
+    profile,
+    navigate,
+    theme,
+    speech.listening,
+    speech.supported,
+    speech.toggle,
+  ]);
 
   useEffect(() => {
     commandsRef.current = commands;

@@ -10,6 +10,19 @@ import type { Period, YearMonth } from "@/domain/portfolio";
 /** Text the editor requires. */
 export const text = z.string().min(1, "Required");
 
+/** An IANA time zone name such as "Europe/Rome", for local times. */
+export const timeZone = z.string().refine(
+  (zone) => {
+    try {
+      new Intl.DateTimeFormat("en", { timeZone: zone });
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  { error: "Use a time zone name, like Europe/Rome" }
+);
+
 /** Lowercase words joined by hyphens; used in links such as `#experience-…`. */
 export const slug = z
   .string()

@@ -71,6 +71,27 @@
   --color-harbour: #45e0a0;
   --color-beacon: #ff5b4f;
 
+  /* Surfaces and lines that change with the theme. */
+  --color-field: #0b1636;
+  --color-field-border: #263769;
+  --color-field-border-hover: #3a4c86;
+  --color-border-strong: #34457a;
+  --color-hairline: rgb(255 255 255 / 0.06);
+  --color-hairline-strong: rgb(255 255 255 / 0.1);
+  --color-wash: rgb(255 255 255 / 0.06);
+  --color-scrim: rgb(1 3 10 / 0.6);
+  --color-footer: #060c22;
+  --color-window: #0b1534;
+  --color-card-tint: rgb(16 29 68 / 0.9);
+  --color-panel-from: rgb(16 29 68 / 0.85);
+  --color-panel-to: rgb(10 20 48 / 0.6);
+  --color-mat: rgb(10 20 48 / 0.9);
+  --color-vignette: rgb(6 12 36 / 0.55);
+  --color-shadow: rgb(0 0 0 / 0.8);
+  --color-glint: #ffe7b0;
+  --color-tooltip: #16234f;
+  --color-marker: #ffb547;
+
   /* Lamp light in five strengths, for charts such as the language bar. */
   --color-series-1: #ffe2a8;
   --color-series-2: #ffb547;
@@ -101,6 +122,184 @@
     text-rendering: optimizeLegibility;
     color-scheme: dark;
     background-color: var(--color-night-0);
+  }
+
+  /*
+   * The scene's own colours (night): the sky behind the canvas, the town,
+   * the tower, the name and its lit copy. The day theme overrides them.
+   */
+  :root {
+    --scene-sky: linear-gradient(
+      180deg,
+      #02050f 0%,
+      #061031 42%,
+      #13215a 70%,
+      #0a1430 100%
+    );
+    --scene-name: #6a7bb0;
+    --scene-name-lit: #ffe9bd;
+    --scene-name-glow:
+      0 0 0.06em rgb(255 200 120 / 0.9), 0 0 0.28em rgb(255 170 70 / 0.45);
+    --scene-text: var(--color-muted-foreground);
+    --scene-cue: var(--color-muted-foreground);
+    --scene-cue-hover: var(--color-foreground);
+    --scene-text-halo: 0 1px 14px rgb(4 9 23 / 0.95), 0 0 3px rgb(4 9 23 / 0.9);
+    --town-hills: #16245a;
+    --town-haze: #3a4580;
+    --town-haze-opacity: 0.5;
+    --town-mass: #0f1a44;
+    --town-quay: #0a1331;
+    --town-crane: #1c2a5c;
+    --town-pencil: #0c1638;
+    --town-boat: #0b1535;
+    --town-window-dim: #e0913a;
+    --town-window-warm: #ffb547;
+    --town-window-bright: #ffe2a8;
+    --town-rock: #060d24;
+    --town-crenel: #d4cbb6;
+    --town-slit: #3b4262;
+    --town-shield: #f4efe4;
+    --town-cross: #d2373c;
+    --town-lantern: #ffe7b0;
+    --town-lantern-frame: rgb(122 98 60 / 0.45);
+    --town-cupola: #9aa0b8;
+    --town-tower-base: #f1e2c2;
+    --town-tower-mid: #c2bfc8;
+    --town-tower-top: #7d88ad;
+    --glow-text:
+      0 0 0.06em rgb(255 200 120 / 0.9), 0 0 0.28em rgb(255 170 70 / 0.45);
+    --marker-glow: 0 0 12px rgb(255 181 71 / 0.6);
+    /* Periods on the work timeline, and the bar you point at. */
+    --bar: linear-gradient(
+      90deg,
+      rgb(255 181 71 / 0.35),
+      rgb(255 220 160 / 0.7)
+    );
+    --bar-glow: 0 0 10px rgb(255 181 71 / 0.25);
+    --bar-lit: linear-gradient(90deg, var(--color-lamp), #fff1d2);
+    --bar-lit-glow: 0 0 22px 4px rgb(255 181 71 / 0.6);
+    /* The bar between a window's two panes. */
+    --mullion: rgb(4 9 23 / 0.35);
+  }
+
+  /* Switching theme: the new one opens as a circle (see switchTheme), with
+     no colour transitions caught half-way in the snapshot. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  .theme-switching,
+  .theme-switching *,
+  .theme-switching *::before,
+  .theme-switching *::after {
+    transition: none !important;
+  }
+
+  /*
+   * Day: the same harbour in Ligurian daylight. The night becomes the ink,
+   * the sky goes pale, and the lamp turns to a deeper amber so it still
+   * reads on white. Chosen with the theme switch; night is the default.
+   */
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --color-background: #f4f7fb;
+    --color-surface: #ffffff;
+    --color-foreground: #0c1a3d;
+    --color-muted: #e8eef6;
+    --color-muted-foreground: #3c4868;
+    --color-dim: #56627f;
+    --color-border: #d3dcea;
+    --color-link: #0c1a3d;
+    --color-accent: #e08e0b;
+    --color-accent-wash: #ffefcc;
+    --color-ring: #b86e00;
+    --color-highlight: #ffdf9e;
+    --color-highlight-foreground: #1b1300;
+    --color-destructive: #c2362b;
+    --color-night-0: #f8fafd;
+    --color-night-1: #f4f7fb;
+    --color-night-2: #e8eef6;
+    --color-night-3: #dbe4f0;
+    --color-lamp: #e08e0b;
+    --color-lamp-soft: #8a5300;
+    --color-harbour: #12a06b;
+    --color-beacon: #d9473d;
+    --color-series-1: #ffcf7a;
+    --color-series-2: #f0a030;
+    --color-series-3: #b86e00;
+    --color-series-4: #56627f;
+    --color-series-5: #9aa8c4;
+    --color-field: #ffffff;
+    --color-field-border: #c3cee0;
+    --color-field-border-hover: #9aabc8;
+    --color-border-strong: #9aabc8;
+    --color-hairline: rgb(12 26 61 / 0.08);
+    --color-hairline-strong: rgb(12 26 61 / 0.14);
+    --color-wash: rgb(12 26 61 / 0.05);
+    --color-scrim: rgb(12 26 61 / 0.3);
+    --color-footer: #e3eaf4;
+    --color-window: #eaf1f9;
+    --color-card-tint: rgb(255 255 255 / 0.95);
+    --color-panel-from: rgb(255 255 255 / 0.95);
+    --color-panel-to: rgb(234 241 249 / 0.9);
+    --color-mat: #ffffff;
+    --color-vignette: rgb(12 26 61 / 0.14);
+    --color-shadow: rgb(12 26 61 / 0.22);
+    --color-glint: #8a5300;
+    --color-tooltip: #0c1a3d;
+    --color-marker: #9a5c00;
+    --marker-glow: none;
+    --bar: linear-gradient(
+      90deg,
+      rgb(224 142 11 / 0.45),
+      rgb(240 170 60 / 0.8)
+    );
+    --bar-glow: none;
+    --bar-lit: linear-gradient(90deg, #c97a00, #f5b041);
+    --bar-lit-glow: 0 4px 14px -2px rgb(224 142 11 / 0.55);
+    --mullion: rgb(255 255 255 / 0.75);
+
+    --scene-sky: linear-gradient(
+      180deg,
+      #b9d5ee 0%,
+      #d7e8f6 45%,
+      #eef2f4 70%,
+      #f4f7fb 100%
+    );
+    --scene-name: #1b2a56;
+    --scene-name-lit: #b0700a;
+    --scene-name-glow:
+      0 0 0.05em rgb(255 214 140 / 0.9), 0 0 0.24em rgb(255 190 90 / 0.55);
+    --scene-text: #2f3b5c;
+    --scene-cue: #2f3b5c;
+    --scene-cue-hover: #0c1a3d;
+    --scene-text-halo:
+      0 1px 14px rgb(246 250 255 / 0.95), 0 0 3px rgb(246 250 255 / 0.9);
+    --town-hills: #a9bfd0;
+    --town-haze: #ffffff;
+    --town-haze-opacity: 0.55;
+    --town-mass: #d4b39a;
+    --town-quay: #b38f77;
+    --town-crane: #49586f;
+    --town-pencil: #7f97ad;
+    --town-boat: #eef2f6;
+    --town-window-dim: transparent;
+    --town-window-warm: #8a6c58;
+    --town-window-bright: #ffffff;
+    --town-rock: #5e646e;
+    --town-crenel: #f6f2ea;
+    --town-slit: #4b5566;
+    --town-shield: #ffffff;
+    --town-cross: #c8102e;
+    --town-lantern: #6f88a1;
+    --town-lantern-frame: #3d4859;
+    --town-cupola: #3d4859;
+    --town-tower-base: #f4efe5;
+    --town-tower-mid: #ebe8e3;
+    --town-tower-top: #cfd8e3;
+    --glow-text: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -161,10 +360,16 @@
 }
 
 @layer utilities {
-  /* Display type: Bodoni at its optical size; the larger, the finer. */
+  /*
+   * Bodoni's hairlines (the bar of an e or t, the joins of h and u) vanish
+   * below a pixel, so every display style pins a low optical size and a
+   * medium weight: still Bodoni's contrast, but strokes that survive a dark
+   * page and ordinary screens. Smaller sizes get the sturdier cut.
+   */
   .type-display {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 500;
+    font-variation-settings: "opsz" 18;
     letter-spacing: -0.02em;
   }
 
@@ -179,15 +384,17 @@
 
   .type-title {
     font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    font-weight: 500;
+    font-variation-settings: "opsz" 11;
+    letter-spacing: -0.005em;
   }
 
   .type-quote {
     font-family: var(--font-display-italic);
     font-style: italic;
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    font-weight: 500;
+    font-variation-settings: "opsz" 12;
+    letter-spacing: -0.005em;
   }
 
   /* Figures that line up in columns. */
@@ -197,9 +404,13 @@
 
   /* Lamp light on text: the lit name and the lit window numbers. */
   .text-glow {
-    text-shadow:
-      0 0 0.06em rgb(255 200 120 / 0.9),
-      0 0 0.28em rgb(255 170 70 / 0.45);
+    text-shadow: var(--glow-text);
+  }
+
+  /* Text set straight on the scene: a halo keeps it clear of the lights. */
+  .scene-text {
+    color: var(--scene-text);
+    text-shadow: var(--scene-text-halo);
   }
 }
 
@@ -263,12 +474,10 @@
     --half: 12deg;
     --len: 0px;
     --lit: 0;
-    color: #ffe9bd;
+    color: var(--scene-name-lit);
     opacity: var(--lit);
     pointer-events: none;
-    text-shadow:
-      0 0 0.06em rgb(255 200 120 / 0.9),
-      0 0 0.28em rgb(255 170 70 / 0.45);
+    text-shadow: var(--scene-name-glow);
     -webkit-mask-image:
       conic-gradient(
         from calc(270deg - var(--half)) at var(--px) var(--py),
@@ -312,6 +521,237 @@
   /* Light cutting through the footer's horizon, like the lantern far off. */
   .horizon-lamp {
     animation: lamp 9s infinite;
+  }
+
+  /*
+   * How far down the page you are: a thread of lamp light along the foot of
+   * the header, brightest at its tip, like the horizon in the footer. CSS
+   * drives it from the scroll position where the browser can; elsewhere
+   * `useScrollProgress` writes `--progress` (0 to 1).
+   */
+  .reading-line {
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 196 110 / 0.4) 55%,
+      rgb(255 226 176 / 0.95)
+    );
+    transform: translateX(calc((var(--progress, 0) - 1) * 100%));
+  }
+
+  .reading-line::after {
+    content: "";
+    position: absolute;
+    top: -2px;
+    right: 0;
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: #ffe7b0;
+    box-shadow: 0 0 10px 3px rgb(255 190 100 / 0.6);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .reading-line {
+      animation: reading linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+
+  /*
+   * The lantern carried with the mouse (`LanternCursor`): a pool of light
+   * behind the page (the page column sits a layer above it) and a ring on
+   * top of everything. The script moves both; CSS shapes them and their
+   * states.
+   */
+  .lantern-glow,
+  .lantern-ring {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    will-change: transform;
+  }
+
+  /* Not rendered at all until the script wants them (a mouse, motion on),
+     so phones never pay for the layers. */
+  .lantern-glow:not([data-active]),
+  .lantern-ring:not([data-active]) {
+    display: none;
+  }
+
+  .lantern-glow {
+    z-index: 0;
+    width: 36rem;
+    height: 36rem;
+    margin: -18rem 0 0 -18rem;
+    border-radius: 999px;
+    background: radial-gradient(
+      closest-side,
+      rgb(255 196 110 / 0.12),
+      rgb(255 170 70 / 0.05) 45%,
+      transparent
+    );
+  }
+
+  :root[data-theme="light"] .lantern-glow {
+    background: radial-gradient(
+      closest-side,
+      rgb(255 190 90 / 0.2),
+      rgb(255 170 70 / 0.08) 45%,
+      transparent
+    );
+  }
+
+  .lantern-ring {
+    z-index: 100;
+  }
+
+  :root[data-theme="light"] .lantern-ring > span {
+    border-color: rgb(200 120 0 / 0.6);
+    box-shadow: 0 0 12px rgb(255 170 70 / 0.3);
+  }
+
+  .lantern-ring > span {
+    position: absolute;
+    top: -14px;
+    left: -14px;
+    width: 28px;
+    height: 28px;
+    border: 1px solid rgb(255 214 150 / 0.55);
+    border-radius: 999px;
+    box-shadow:
+      0 0 14px rgb(255 180 80 / 0.25),
+      inset 0 0 8px rgb(255 180 80 / 0.12);
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.25s ease,
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+
+  .lantern-glow[data-shown="true"],
+  .lantern-ring[data-shown="true"] {
+    opacity: 1;
+  }
+
+  /* Over a link or button the lamp opens around it and burns brighter. */
+  .lantern-ring[data-over="action"] > span {
+    transform: scale(1.6);
+    border-color: rgb(255 222 165 / 0.95);
+    background-color: rgb(255 181 71 / 0.08);
+    box-shadow:
+      0 0 24px rgb(255 180 80 / 0.45),
+      inset 0 0 10px rgb(255 180 80 / 0.2);
+  }
+
+  /* Over a text field it steps aside for the text cursor. */
+  .lantern-ring[data-over="text"] > span {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+
+  .lantern-ring[data-pressed="true"] > span {
+    transform: scale(0.8);
+  }
+
+  .lantern-ring[data-over="action"][data-pressed="true"] > span {
+    transform: scale(1.3);
+  }
+
+  /*
+   * The skills' windows, by how brightly each burns: faint, warm, fully lit.
+   * By day the panes are pale and the light is sun on glass.
+   */
+  .window-1 {
+    border-color: rgb(255 196 110 / 0.16);
+    background:
+      linear-gradient(180deg, rgb(255 196 110 / 0.09), rgb(255 150 60 / 0.03)),
+      var(--color-window);
+    color: var(--color-foreground);
+  }
+
+  .window-2 {
+    border-color: rgb(255 196 110 / 0.42);
+    background:
+      linear-gradient(180deg, rgb(255 196 110 / 0.3), rgb(255 150 60 / 0.12)),
+      var(--color-window);
+    color: #ffffff;
+    box-shadow: 0 0 18px rgb(255 170 70 / 0.16);
+  }
+
+  .window-3 {
+    border-color: #ffd58f;
+    background: linear-gradient(180deg, #ffd58f, #f0a54a);
+    color: #241500;
+    box-shadow: 0 0 28px rgb(255 170 70 / 0.35);
+  }
+
+  :root[data-theme="light"] .window-1 {
+    border-color: rgb(224 142 11 / 0.22);
+    background:
+      linear-gradient(180deg, rgb(255 196 110 / 0.16), rgb(255 150 60 / 0.05)),
+      var(--color-window);
+  }
+
+  :root[data-theme="light"] .window-2 {
+    border-color: rgb(224 142 11 / 0.5);
+    background:
+      linear-gradient(180deg, rgb(255 196 110 / 0.5), rgb(255 160 70 / 0.22)),
+      var(--color-window);
+    color: #241500;
+    box-shadow: 0 6px 18px -8px rgb(224 142 11 / 0.35);
+  }
+
+  :root[data-theme="light"] .window-3 {
+    box-shadow: 0 8px 22px -8px rgb(224 142 11 / 0.55);
+  }
+
+  /*
+   * The skills' windows switch on one by one (`--on` is each one's delay)
+   * the first time they scroll into view, like a building at dusk. By day
+   * they're simply there.
+   */
+  :root:not([data-theme="light"]) [data-lights="off"] .skill-window {
+    filter: brightness(0.3) saturate(0.4);
+  }
+
+  :root:not([data-theme="light"]) [data-lights="on"] .skill-window {
+    animation: switch-on 0.6s var(--on, 0ms) both;
+  }
+
+  /* By day the town's windows don't flicker. */
+  :root[data-theme="light"] .town-flicker {
+    display: none;
+  }
+
+  /*
+   * A short label beside a control (`Tooltip`): ink on a raised night
+   * panel, or white ink on navy by day, so it reads against either page.
+   */
+  .tooltip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 120;
+    max-width: min(20rem, calc(100vw - 1rem));
+    padding: 0.375rem 0.625rem;
+    border: 1px solid var(--color-hairline-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-tooltip);
+    color: #f3f5fb;
+    font-size: var(--text-sm);
+    line-height: 1.35;
+    box-shadow: 0 12px 30px -12px var(--color-shadow);
+    animation: tip-in 0.14s ease-out;
   }
 }
 
@@ -379,6 +819,39 @@
   }
 }
 
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    translate: 0 2px;
+  }
+}
+
+@keyframes reading {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* A window switching on: a flicker, then steady light. */
+@keyframes switch-on {
+  0% {
+    filter: brightness(0.3) saturate(0.4);
+  }
+  35% {
+    filter: brightness(1.2);
+  }
+  50% {
+    filter: brightness(0.6) saturate(0.7);
+  }
+  75%,
+  100% {
+    filter: none;
+  }
+}
+
 @keyframes bob {
   50% {
     transform: translateY(5px);
@@ -407,13 +880,18 @@
   }
 }
 
+/* Article headings get the same sturdy cut as the other titles. */
+.prose :is(h1, h2, h3, h4) {
+  font-variation-settings: "opsz" 12;
+}
+
 /* Article typography, tied to the design tokens. */
 .prose {
   --tw-prose-body: var(--color-foreground);
   --tw-prose-headings: var(--color-foreground);
   --tw-prose-lead: var(--color-muted-foreground);
   --tw-prose-links: var(--color-link);
-  --tw-prose-bold: #ffffff;
+  --tw-prose-bold: var(--color-foreground);
   --tw-prose-counters: var(--color-muted-foreground);
   --tw-prose-bullets: var(--color-dim);
   --tw-prose-hr: var(--color-border);
@@ -436,6 +914,16 @@
   --toastify-color-error: var(--color-destructive);
   --toastify-color-info: var(--color-lamp);
   --toastify-color-progress-dark: var(--color-accent);
+}
+
+/* Toasts rise above the back-to-top button rather than cover it. Phones
+   keep them along the bottom edge, where they're full width and brief. */
+@media (min-width: 481px) {
+  :root {
+    --toastify-toast-bottom: calc(
+      max(var(--toastify-toast-offset), env(safe-area-inset-bottom)) + 4.5rem
+    );
+  }
 }
 
 .Toastify__toast {
@@ -475,6 +963,12 @@
 
   .name-lit {
     display: none !important;
+  }
+
+  /* Windows print as text even if they haven't switched on yet. */
+  .skill-window {
+    filter: none !important;
+    animation: none !important;
   }
 
   a {

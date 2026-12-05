@@ -12,7 +12,7 @@ export function ArticleBody({ markdown }: ArticleBodyProps) {
     <div
       className={cn(
         "prose prose-lg max-w-none",
-        "prose-headings:font-display prose-headings:font-normal prose-headings:tracking-[-0.01em]",
+        "prose-headings:font-display prose-headings:font-medium prose-headings:tracking-[-0.01em]",
         "prose-h2:mt-16 prose-h2:mb-5 prose-h2:text-[2.25rem] prose-h2:leading-[1.1]",
         "prose-h3:mt-11 prose-h3:text-[1.625rem]",
         "prose-a:decoration-lamp/45 prose-a:decoration-1 prose-a:underline-offset-[0.25em] hover:prose-a:text-lamp-soft",

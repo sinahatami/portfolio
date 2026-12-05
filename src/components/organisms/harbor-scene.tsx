@@ -92,6 +92,13 @@ export function HarborScene({ name, titleId, line, next }: HarborSceneProps) {
     let disposed = false;
     // What the lit copy was last set to; it repaints only when this changes.
     let shown = { len: -1, half: -1, lit: -1 };
+    // By day the beam is a faint glint, the sea glitters instead of
+    // mirroring lit windows, and the sky is the morning's.
+    const root = document.documentElement;
+    let day = root.dataset["theme"] === "light";
+    let dpr = 1;
+    let stars: ReturnType<typeof buildStars> = [];
+    let lastSeconds = STILL_TIME;
 
     const layout = () => {
       const box = frame.getBoundingClientRect();
@@ -101,7 +108,7 @@ export function HarborScene({ name, titleId, line, next }: HarborSceneProps) {
       const compact = width < 760;
       // The sky and the light are soft; a little under device resolution
       // keeps them sharp enough and saves a third of the pixels.
-      const dpr = Math.min(1.25, window.devicePixelRatio || 1);
+      dpr = Math.min(1.25, window.devicePixelRatio || 1);
       const named = title.getBoundingClientRect();
       const water = Math.round(height * (compact ? 0.84 : 0.81));
       const lightX = Math.min(
@@ -119,7 +126,8 @@ export function HarborScene({ name, titleId, line, next }: HarborSceneProps) {
 
       skyCanvas.width = Math.round(width * dpr);
       skyCanvas.height = Math.round(height * dpr);
-      paintSky(sky, width, height, water, dpr, buildStars(width, water));
+      stars = buildStars(width, water);
+      paintSky(sky, width, height, water, dpr, stars, day);
 
       beamCanvas.width = Math.ceil(width * BEAM_SCALE);
       beamCanvas.height = Math.ceil(height * BEAM_SCALE);
@@ -143,6 +151,7 @@ export function HarborScene({ name, titleId, line, next }: HarborSceneProps) {
 
     const draw = (seconds: number) => {
       if (!current) return;
+      lastSeconds = seconds;
       const { light, water, reflections } = current;
       const { beams, flash, across } = beamState(seconds);
       const reach = width * 1.25;
@@ -152,6 +161,10 @@ export function HarborScene({ name, titleId, line, next }: HarborSceneProps) {
       beamCtx.clearRect(0, 0, beamCanvas.width, beamCanvas.height);
       beamCtx.setTransform(BEAM_SCALE, 0, 0, BEAM_SCALE, 0, 0);
       beamCtx.globalCompositeOperation = "lighter";
+      // Night: warm lamp light. Day: a pale glint that barely shows.
+      const [core, tail, strength] = day
+        ? (["255,252,240", "255,246,225", 0.45] as const)
+        : (["255,230,180", "255,214,150", 1] as const);
       for (const beam of beams) {
         const length = beam.length * reach;
         if (length < 4) continue;
@@ -164,12 +177,10 @@ export function HarborScene({ name, titleId, line, next }: HarborSceneProps) {
             end,
             light.y
           );
-          fill.addColorStop(0, `rgba(255,230,180,${alpha * beam.brightness})`);
-          fill.addColorStop(
-            0.5,
-            `rgba(255,214,150,${alpha * beam.brightness * 0.5})`
-          );
-          fill.addColorStop(1, "rgba(255,214,150,0)");
+          const glow = alpha * beam.brightness * strength;
+          fill.addColorStop(0, `rgba(${core},${glow})`);
+          fill.addColorStop(0.5, `rgba(${tail},${glow * 0.5})`);
+          fill.addColorStop(1, `rgba(${tail},0)`);
           beamCtx.fillStyle = fill;
           beamCtx.beginPath();
           beamCtx.moveTo(light.x, light.y - 3);
@@ -201,8 +212,9 @@ export function HarborScene({ name, titleId, line, next }: HarborSceneProps) {
       // The lantern's halo swells into the flash; the whole sky brightens a
       // little with it. Both are compositor-only changes.
       halo.style.transform = `scale(${((24 + 280 * flash) / (HALO / 2)).toFixed(3)})`;
-      halo.style.opacity = (0.75 + 0.25 * flash).toFixed(3);
-      flashLayer.style.opacity = (0.07 * flash).toFixed(3);
+      // By day the lamp's glow is lost in the light; only the flash glints.
+      halo.style.opacity = (day ? 0.9 * flash : 0.75 + 0.25 * flash).toFixed(3);
+      flashLayer.style.opacity = ((day ? 0.04 : 0.07) * flash).toFixed(3);
 
       // The lights on the water.
       waterCtx.clearRect(0, water, width, height - water);
@@ -213,7 +225,10 @@ export function HarborScene({ name, titleId, line, next }: HarborSceneProps) {
             Math.sin(seconds * 1.6 + k * 0.9 + spot.phase) * (0.6 + k * 0.35);
           const shimmer =
             0.65 + 0.35 * Math.sin(seconds * 2.2 + k + spot.phase);
-          waterCtx.fillStyle = `rgba(255,190,100,${spot.alpha * (1 - k / (spot.count + 1)) * shimmer})`;
+          const strength = spot.alpha * (1 - k / (spot.count + 1)) * shimmer;
+          waterCtx.fillStyle = day
+            ? `rgba(255,255,255,${strength * 0.3})`
+            : `rgba(255,190,100,${strength})`;
           waterCtx.fillRect(x, water + 3 + k * 4.2, 2 + k * 0.3, 1.4);
         }
       }
@@ -221,7 +236,10 @@ export function HarborScene({ name, titleId, line, next }: HarborSceneProps) {
         const y = water + 4 + k * 4.4;
         if (y > height) break;
         const x = light.x + Math.sin(seconds * 1.3 + k * 0.8) * (1 + k * 0.4);
-        waterCtx.fillStyle = `rgba(255,214,150,${(0.5 + 0.5 * flash) * (1 - k / 30) * 0.6})`;
+        const column = (0.5 + 0.5 * flash) * (1 - k / 30) * 0.6;
+        waterCtx.fillStyle = day
+          ? `rgba(255,255,255,${column * 0.3})`
+          : `rgba(255,214,150,${column})`;
         waterCtx.fillRect(x - (3 + k * 0.5), y, 6 + k, 1.6);
       }
     };
@@ -299,6 +317,21 @@ export function HarborScene({ name, titleId, line, next }: HarborSceneProps) {
     document.addEventListener("visibilitychange", onVisibility);
     reduceMotion.addEventListener("change", run);
 
+    // Repaint at once when the theme changes (in the same task, so the
+    // theme switch's transition already shows the new sky).
+    const themeWatch = new MutationObserver(() => {
+      const next = root.dataset["theme"] === "light";
+      if (next === day) return;
+      day = next;
+      if (!current) return;
+      paintSky(sky, width, height, current.water, dpr, stars, day);
+      draw(lastSeconds);
+    });
+    themeWatch.observe(root, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+
     // The town shifts a little under a mouse, nearer layers more.
     const onMove = (event: PointerEvent) => {
       if (!finePointer.matches || reduceMotion.matches) return;
@@ -313,6 +346,7 @@ export function HarborScene({ name, titleId, line, next }: HarborSceneProps) {
 
     return () => {
       disposed = true;
+      themeWatch.disconnect();
       cancelAnimationFrame(raf);
       resize.disconnect();
       seen.disconnect();
@@ -329,12 +363,13 @@ export function HarborScene({ name, titleId, line, next }: HarborSceneProps) {
     ready ? "opacity-100" : "opacity-0"
   );
   const layer = cn("absolute inset-0 size-full", shown);
-  const nameSize = "text-[clamp(4.75rem,12.8vw,14.5rem)] leading-[0.92]";
+  // Capped so the name stays on one line in the widest container (5.27em).
+  const nameSize = "text-[clamp(4.75rem,12.8vw,12.75rem)] leading-[0.92]";
 
   return (
     <div
       ref={frameRef}
-      className="relative -mt-16 h-svh max-h-[1100px] min-h-[620px] overflow-hidden bg-[linear-gradient(180deg,#02050f_0%,#061031_42%,#13215a_70%,#0a1430_100%)]"
+      className="relative -mt-16 h-svh max-h-[1100px] min-h-[620px] overflow-hidden bg-[image:var(--scene-sky)]"
     >
       <canvas ref={skyRef} data-scene aria-hidden className={layer} />
       <canvas
@@ -382,7 +417,10 @@ export function HarborScene({ name, titleId, line, next }: HarborSceneProps) {
             <h1
               id={titleId}
               ref={nameRef}
-              className={cn("type-name w-fit text-[#6a7bb0]", nameSize)}
+              className={cn(
+                "type-name w-fit text-[var(--scene-name)]",
+                nameSize
+              )}
             >
               {name}
             </h1>
@@ -397,7 +435,7 @@ export function HarborScene({ name, titleId, line, next }: HarborSceneProps) {
               {name}
             </p>
           </div>
-          <p className="text-muted-foreground mt-5 max-w-[40ch] text-[clamp(1.0625rem,1.6vw,1.375rem)] leading-snug tracking-[0.01em] sm:mt-7">
+          <p className="scene-text mt-5 max-w-[40ch] text-[clamp(1.0625rem,1.6vw,1.375rem)] leading-snug tracking-[0.01em] sm:mt-7">
             {line}
           </p>
         </Container>
@@ -410,7 +448,7 @@ export function HarborScene({ name, titleId, line, next }: HarborSceneProps) {
         <Container>
           <a
             href={next.href}
-            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-3 text-[0.9375rem] transition-colors"
+            className="inline-flex items-center gap-3 text-[0.9375rem] text-[var(--scene-cue)] transition-colors hover:text-[var(--scene-cue-hover)]"
           >
             {next.label}
             <Icon
@@ -436,41 +474,73 @@ const WEDGES = [
 /** The halo element's size; the frame scales it between glow and flash. */
 const HALO = 640;
 
-/** The sky with the city's glow on the horizon, the stars and the sea. */
+/** The sky's palette by night and by day: stops, horizon glow, sea. */
+const SKY = {
+  night: {
+    stops: ["#02050f", "#061031", "#13215a", "#2a3a78"],
+    glow: [
+      "rgba(255,150,82,.30)",
+      "rgba(255,128,72,.08)",
+      "rgba(255,128,72,0)",
+    ],
+    sea: ["#14204b", "#0d1838", "#0a1430"],
+  },
+  day: {
+    stops: ["#b9d5ee", "#d7e8f6", "#eef2f4", "#f6ead6"],
+    glow: [
+      "rgba(255,236,206,.55)",
+      "rgba(255,236,206,.18)",
+      "rgba(255,236,206,0)",
+    ],
+    // Deep at the horizon, paling toward the shore into the page itself,
+    // as the night's sea fades into the night page.
+    sea: ["#3f7fb3", "#6aa3cf", "#f4f7fb"],
+  },
+} as const;
+
+/**
+ * The sky with the city's glow on the horizon (by day, the warm haze), the
+ * stars at night, and the sea.
+ */
 function paintSky(
   g: CanvasRenderingContext2D,
   width: number,
   height: number,
   water: number,
   dpr: number,
-  stars: ReturnType<typeof buildStars>
+  stars: ReturnType<typeof buildStars>,
+  day: boolean
 ) {
+  const palette = day ? SKY.day : SKY.night;
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, width, height);
   const skyFill = g.createLinearGradient(0, 0, 0, water);
-  skyFill.addColorStop(0, "#02050f");
-  skyFill.addColorStop(0.42, "#061031");
-  skyFill.addColorStop(0.78, "#13215a");
-  skyFill.addColorStop(1, "#2a3a78");
+  skyFill.addColorStop(0, palette.stops[0]);
+  skyFill.addColorStop(0.42, palette.stops[1]);
+  skyFill.addColorStop(0.78, palette.stops[2]);
+  skyFill.addColorStop(1, palette.stops[3]);
   g.fillStyle = skyFill;
   g.fillRect(0, 0, width, water);
   g.save();
   g.translate(width * 0.3, water);
   g.scale(1, 0.38);
   const cityGlow = g.createRadialGradient(0, 0, 0, 0, 0, width * 0.62);
-  cityGlow.addColorStop(0, "rgba(255,150,82,.30)");
-  cityGlow.addColorStop(0.45, "rgba(255,128,72,.08)");
-  cityGlow.addColorStop(1, "rgba(255,128,72,0)");
+  cityGlow.addColorStop(0, palette.glow[0]);
+  cityGlow.addColorStop(0.45, palette.glow[1]);
+  cityGlow.addColorStop(1, palette.glow[2]);
   g.fillStyle = cityGlow;
   g.fillRect(-width, -water / 0.38, width * 2, water / 0.38);
   g.restore();
-  for (const star of stars) {
-    g.fillStyle = `rgba(220,228,255,${(0.35 + 0.3 * Math.sin(star.phase)).toFixed(2)})`;
-    g.fillRect(star.x, star.y, star.size, star.size);
+  if (!day) {
+    for (const star of stars) {
+      g.fillStyle = `rgba(220,228,255,${(0.35 + 0.3 * Math.sin(star.phase)).toFixed(2)})`;
+      g.fillRect(star.x, star.y, star.size, star.size);
+    }
   }
   const seaFill = g.createLinearGradient(0, water, 0, height);
-  seaFill.addColorStop(0, "#14204b");
-  seaFill.addColorStop(0.35, "#0d1838");
-  seaFill.addColorStop(1, "#0a1430");
+  seaFill.addColorStop(0, palette.sea[0]);
+  seaFill.addColorStop(0.35, palette.sea[1]);
+  seaFill.addColorStop(1, palette.sea[2]);
   g.fillStyle = seaFill;
   g.fillRect(0, water, width, height - water);
 }
@@ -482,27 +552,49 @@ const timing = (index: number, base: number, spread: number) =>
     "--delay": `-${(((index * 53) % 100) / 10).toFixed(1)}s`,
   }) as CSSProperties;
 
+/** A fill from the scene's palette (CSS variables, so themes repaint it). */
+const paint = (name: string): CSSProperties => ({
+  fill: `var(--town-${name})`,
+});
+
 /** The town as SVG: hills, the upper and lower town, the port, the Lanterna. */
 function Town({ scene }: { scene: Scene }) {
   const { lighthouse: tower } = scene;
-  const C = HARBOR_COLORS;
   const layer =
     "transition-transform duration-[900ms] ease-[cubic-bezier(0.2,0.7,0.2,1)]";
   return (
     <>
       <defs>
         <linearGradient id="harbor-tower" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" stopColor="#f1e2c2" stopOpacity="0.96" />
-          <stop offset="0.5" stopColor="#c2bfc8" stopOpacity="0.85" />
-          <stop offset="1" stopColor="#7d88ad" stopOpacity="0.8" />
+          <stop
+            offset="0"
+            style={{ stopColor: "var(--town-tower-base)", stopOpacity: 0.96 }}
+          />
+          <stop
+            offset="0.5"
+            style={{ stopColor: "var(--town-tower-mid)", stopOpacity: 0.85 }}
+          />
+          <stop
+            offset="1"
+            style={{ stopColor: "var(--town-tower-top)", stopOpacity: 0.8 }}
+          />
         </linearGradient>
         <linearGradient id="harbor-haze" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#2a3a78" stopOpacity="0" />
-          <stop offset="1" stopColor="#3a4580" stopOpacity="0.5" />
+          <stop
+            offset="0"
+            style={{ stopColor: "var(--town-haze)", stopOpacity: 0 }}
+          />
+          <stop
+            offset="1"
+            style={{
+              stopColor: "var(--town-haze)",
+              stopOpacity: "var(--town-haze-opacity)",
+            }}
+          />
         </linearGradient>
       </defs>
       <g data-depth="6" className={layer}>
-        <path d={scene.hills} fill={C.hills} />
+        <path d={scene.hills} style={paint("hills")} />
         <rect
           x={0}
           y={scene.water - scene.height * 0.2}
@@ -512,32 +604,37 @@ function Town({ scene }: { scene: Scene }) {
         />
       </g>
       <g data-depth="11" className={layer}>
-        <path d={scene.town} fill={C.town} />
-        <path d={scene.basilica} fill={C.town} />
+        <path d={scene.town} style={paint("mass")} />
+        <path d={scene.basilica} style={paint("mass")} />
       </g>
       <g data-depth="18" className={layer}>
-        <path d={scene.quay} fill={C.quay} />
+        <path d={scene.quay} style={paint("quay")} />
         {scene.cranes.map((crane, index) => (
           <g key={index}>
-            <path d={crane.path} stroke={C.crane} strokeWidth={2} fill="none" />
+            <path
+              d={crane.path}
+              style={{ stroke: "var(--town-crane)" }}
+              strokeWidth={2}
+              fill="none"
+            />
             <circle
               cx={crane.beacon.x}
               cy={crane.beacon.y}
               r={1.9}
-              fill={C.beacon}
+              fill={HARBOR_COLORS.beacon}
               className="town-blink"
               style={timing(index, 2, 1.5)}
             />
           </g>
         ))}
-        <path d={scene.pencil} fill={C.pencil} />
-        {scene.ferry ? <path d={scene.ferry} fill={C.boat} /> : null}
-        <path d={scene.breakwaters} fill={C.boat} />
+        <path d={scene.pencil} style={paint("pencil")} />
+        {scene.ferry ? <path d={scene.ferry} style={paint("boat")} /> : null}
+        <path d={scene.breakwaters} style={paint("boat")} />
         <circle
           cx={scene.harbourLights.green.x}
           cy={scene.harbourLights.green.y}
           r={2.6}
-          fill={C.harbourGreen}
+          fill={HARBOR_COLORS.harbourGreen}
           className="town-blink"
           style={{ "--d": "3s" } as CSSProperties}
         />
@@ -545,23 +642,23 @@ function Town({ scene }: { scene: Scene }) {
           cx={scene.harbourLights.red.x}
           cy={scene.harbourLights.red.y}
           r={2.6}
-          fill={C.beacon}
+          fill={HARBOR_COLORS.beacon}
           className="town-blink"
           style={{ "--d": "3s", "--delay": "-1.5s" } as CSSProperties}
         />
         <path
           d={windowPath(scene.windows.dim)}
-          fill={C.windowDim}
+          style={paint("window-dim")}
           fillOpacity={0.5}
         />
         <path
           d={windowPath(scene.windows.warm)}
-          fill={C.windowWarm}
+          style={paint("window-warm")}
           fillOpacity={0.85}
         />
         <path
           d={windowPath(scene.windows.bright)}
-          fill={C.windowBright}
+          style={paint("window-bright")}
           fillOpacity={0.95}
         />
         {scene.flickers.map((spot, index) => (
@@ -571,28 +668,28 @@ function Town({ scene }: { scene: Scene }) {
             y={spot.y}
             width={2}
             height={3}
-            fill={C.quay}
+            style={{ ...paint("quay"), ...timing(index, 6, 10) }}
             className="town-flicker"
-            style={timing(index, 6, 10)}
           />
         ))}
       </g>
       <g>
-        <path d={tower.rock} fill={C.rock} />
+        <path d={tower.rock} style={paint("rock")} />
         <path d={tower.body} fill="url(#harbor-tower)" />
-        <path d={tower.crenels} fill={C.crenel} fillOpacity={0.85} />
-        <path d={tower.shade} fill={C.rock} fillOpacity={0.18} />
-        <path d={tower.slits} fill={C.slit} />
-        <path d={tower.shield} fill={C.shield} />
-        <path d={tower.cross} fill={C.cross} />
+        <path d={tower.crenels} style={paint("crenel")} fillOpacity={0.85} />
+        <path d={tower.shade} style={paint("rock")} fillOpacity={0.18} />
+        <path d={tower.slits} style={paint("slit")} />
+        <path d={tower.shield} style={paint("shield")} />
+        <path d={tower.cross} style={paint("cross")} />
         <rect
           x={tower.lantern.x}
           y={tower.lantern.y}
           width={tower.lantern.width}
           height={tower.lantern.height}
-          fill={C.lantern}
+          style={paint("lantern")}
         />
-        <path d={tower.cupola} fill={C.cupola} />
+        <path d={tower.frame} style={paint("lantern-frame")} />
+        <path d={tower.cupola} style={paint("cupola")} />
       </g>
     </>
   );

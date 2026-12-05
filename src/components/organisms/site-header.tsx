@@ -2,11 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useRef } from "react";
 import { Button, Container } from "@/components/atoms";
-import { Availability, CommandTrigger } from "@/components/molecules";
+import {
+  Availability,
+  CommandTrigger,
+  ThemeToggle,
+} from "@/components/molecules";
 import { useCommandCenter } from "@/components/providers/command-center-provider";
 import { PRIMARY_NAV, type NavItem } from "@/config/navigation";
 import type { Profile } from "@/domain/portfolio";
+import { useScrollProgress } from "@/hooks/use-scroll-progress";
 import { useScrollSpy } from "@/hooks/use-scroll-spy";
 import { useScrolled } from "@/hooks/use-scrolled";
 import { cn } from "@/lib/utils";
@@ -22,7 +28,8 @@ interface SiteHeaderProps {
 
 /**
  * Clear over the night sky at the top of the page, frosted once the page
- * scrolls under it. The current section is marked with a small lamp.
+ * scrolls under it. The current section is marked with a small lamp, and a
+ * thread of lamp light along its foot shows how far down the page you are.
  */
 export function SiteHeader({ profile }: SiteHeaderProps) {
   const pathname = usePathname();
@@ -30,6 +37,8 @@ export function SiteHeader({ profile }: SiteHeaderProps) {
   const activeSection = useScrollSpy(SPY_IDS, onHome);
   const scrolled = useScrolled();
   const { setPaletteOpen } = useCommandCenter();
+  const readingLine = useRef<HTMLSpanElement>(null);
+  useScrollProgress(readingLine);
 
   const isActive = (item: NavItem) =>
     item.sectionId
@@ -42,7 +51,7 @@ export function SiteHeader({ profile }: SiteHeaderProps) {
       className={cn(
         "sticky top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-300",
         scrolled
-          ? "bg-night-0/85 border-white/[0.06] backdrop-blur-md backdrop-saturate-150"
+          ? "bg-night-0/85 border-hairline backdrop-blur-md backdrop-saturate-150"
           : "border-transparent bg-transparent"
       )}
     >
@@ -90,6 +99,7 @@ export function SiteHeader({ profile }: SiteHeaderProps) {
             <Availability availability={profile.availability} />
           </span>
           <CommandTrigger onOpen={() => setPaletteOpen(true)} />
+          <ThemeToggle />
           <Button
             asChild
             variant="secondary"
@@ -101,6 +111,14 @@ export function SiteHeader({ profile }: SiteHeaderProps) {
           <MobileNav items={PRIMARY_NAV} isActive={isActive} />
         </div>
       </Container>
+      <span
+        ref={readingLine}
+        aria-hidden
+        className={cn(
+          "reading-line transition-opacity duration-300",
+          scrolled ? "opacity-100" : "opacity-0"
+        )}
+      />
     </header>
   );
 }

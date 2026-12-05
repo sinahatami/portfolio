@@ -21,7 +21,7 @@ export function CommandPalette() {
   return (
     <Dialog.Root open={paletteOpen} onOpenChange={setPaletteOpen}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px] dark:bg-black/60" />
+        <Dialog.Overlay className="bg-scrim fixed inset-0 z-50 backdrop-blur-[2px]" />
         <Dialog.Content className="bg-surface border-border fixed top-[12vh] left-1/2 z-50 w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-lg border shadow-2xl">
           <Dialog.Title className="sr-only">Command menu</Dialog.Title>
           <Dialog.Description className="sr-only">

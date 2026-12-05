@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, JetBrains_Mono, Jost } from "next/font/google";
 import type { ReactNode } from "react";
 import { siteEnv } from "@/config/env";
+import { THEME_SCRIPT } from "@/config/theme";
 import { SITE } from "@/config/site";
 import { PROFILE, SKILL_GROUPS } from "@/content";
 import "./globals.css";
@@ -110,8 +111,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
+      data-theme="dark"
+      // The theme script may switch <html> to day before React hydrates.
+      suppressHydrationWarning
       className={`${bodoni.variable} ${bodoniItalic.variable} ${jost.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <script
           type="application/ld+json"

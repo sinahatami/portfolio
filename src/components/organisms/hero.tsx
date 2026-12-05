@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Button, Container, TextLink } from "@/components/atoms";
-import { Availability, SocialLinks } from "@/components/molecules";
+import { Availability, SocialLinks, Tooltip } from "@/components/molecules";
 import type { Profile } from "@/domain/portfolio";
 import { annotateHeadline, type ResolvedProofNote } from "@/lib/proof";
 import { cn } from "@/lib/utils";
@@ -20,6 +20,11 @@ interface HeroProps {
  */
 export function Hero({ profile, intro, notes }: HeroProps) {
   const segments = annotateHeadline(profile.headline, profile.proof);
+  // What each marker points to, for its tooltip: the role or projects, or
+  // the letter a quote comes from.
+  const sources = new Map(
+    notes.map((note) => [note.number, note.quote ? note.cite : note.title])
+  );
 
   return (
     <section id="about" aria-labelledby="about-title">
@@ -39,7 +44,7 @@ export function Hero({ profile, intro, notes }: HeroProps) {
               aria-hidden
               className="absolute -inset-[18%] -z-10 bg-[radial-gradient(closest-side,rgb(255_170_70/0.2),transparent)]"
             />
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[2px] shadow-[0_0_0_1px_rgb(255_220_160/0.3),0_0_0_10px_rgb(10_20_48/0.9),0_0_0_11px_rgb(255_196_110/0.18),0_40px_90px_-20px_rgb(0_0_0/0.8)]">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[2px] shadow-[0_0_0_1px_rgb(255_220_160/0.3),0_0_0_10px_var(--color-mat),0_0_0_11px_rgb(255_196_110/0.18),0_40px_90px_-20px_var(--color-shadow)]">
               <Image
                 src={profile.photo.src}
                 alt={profile.photo.alt}
@@ -49,7 +54,7 @@ export function Hero({ profile, intro, notes }: HeroProps) {
               />
               <div
                 aria-hidden
-                className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_35%,transparent_55%,rgb(6_12_36/0.55))]"
+                className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_35%,transparent_55%,var(--color-vignette))]"
               />
             </div>
           </figure>
@@ -59,7 +64,12 @@ export function Hero({ profile, intro, notes }: HeroProps) {
               {segments.map((segment) => (
                 <span key={segment.text}>
                   {segment.text}
-                  {segment.note ? <NoteMarker number={segment.note} /> : null}
+                  {segment.note ? (
+                    <NoteMarker
+                      number={segment.note}
+                      source={sources.get(segment.note)}
+                    />
+                  ) : null}
                 </span>
               ))}
             </p>
@@ -88,17 +98,32 @@ export function Hero({ profile, intro, notes }: HeroProps) {
   );
 }
 
-/** A claim's note number, lit like the lamp. */
-function NoteMarker({ number }: { number: number }) {
+/** A claim's note number, lit like the lamp; pointing at it names the source. */
+function NoteMarker({
+  number,
+  source,
+}: {
+  number: number;
+  source: string | undefined;
+}) {
+  const link = (
+    <a
+      href={`#note-${number}`}
+      aria-label={`Note ${number}`}
+      className="text-marker hover:text-lamp-soft rounded-sm px-[0.12em] [text-shadow:var(--marker-glow)]"
+    >
+      {number}
+    </a>
+  );
   return (
     <sup className="top-0 ml-[0.05em] align-[1.1em] font-sans text-[0.36em] leading-none font-medium">
-      <a
-        href={`#note-${number}`}
-        aria-label={`Note ${number}`}
-        className="text-lamp hover:text-lamp-soft rounded-sm px-[0.12em] [text-shadow:0_0_12px_rgb(255_181_71/0.6)]"
-      >
-        {number}
-      </a>
+      {source ? (
+        <Tooltip content={`Source: ${source}`} describe>
+          {link}
+        </Tooltip>
+      ) : (
+        link
+      )}
     </sup>
   );
 }
@@ -118,7 +143,7 @@ function ProofNotes({ notes }: { notes: ResolvedProofNote[] }) {
           >
             <span
               aria-hidden
-              className="text-lamp tabular font-medium [text-shadow:0_0_12px_rgb(255_181_71/0.5)]"
+              className="text-marker tabular font-medium [text-shadow:var(--marker-glow)]"
             >
               {note.number}
             </span>

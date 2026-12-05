@@ -42,6 +42,8 @@ export interface Lighthouse {
   shield: string;
   cross: string;
   lantern: { x: number; y: number; width: number; height: number };
+  /** The lantern room's frame: sill, head and two glazing bars. */
+  frame: string;
   cupola: string;
   rock: string;
 }
@@ -303,8 +305,10 @@ function buildLighthouse(
   const lh = Math.max(12, Math.min(24, reach * 0.068));
   const rockTop = water - 14;
   const T = rockTop - (P.y + lh / 2);
-  const s1 = T * 0.5;
-  const s2 = T * 0.42;
+  // The two stages and their 5px terraces fill the height exactly, so the
+  // lantern room sits on the upper terrace with no sky between.
+  const s1 = (T - 10) * 0.54;
+  const s2 = (T - 10) * 0.46;
   const y1 = rockTop - s1;
   const y2 = y1 - 5 - s2;
   const w1 = bw;
@@ -332,6 +336,13 @@ function buildLighthouse(
   const slits = `M${r1(x - 1)} ${r1(y1 + s1 * 0.3)}h2v7h-2Z M${r1(x - 1)} ${r1(y1 + s1 * 0.62)}h2v7h-2Z`;
   const shield = `M${r1(x - 5)} ${r1(y2 + 12)}h10v12h-10Z`;
   const cross = `M${r1(x - 0.9)} ${r1(y2 + 12)}h1.8v12h-1.8Z M${r1(x - 5)} ${r1(y2 + 17.1)}h10v1.8h-10Z`;
+  const lx = x - w3 / 2;
+  const ly = P.y - lh / 2;
+  const frame =
+    `M${r1(lx - 1)} ${r1(ly + lh - 2)}h${r1(w3 + 2)}v2h${r1(-w3 - 2)}Z` +
+    `M${r1(lx)} ${r1(ly)}h${r1(w3)}v1.5h${r1(-w3)}Z` +
+    `M${r1(lx + w3 / 3 - 0.6)} ${r1(ly)}h1.2v${r1(lh)}h-1.2Z` +
+    `M${r1(lx + (w3 * 2) / 3 - 0.6)} ${r1(ly)}h1.2v${r1(lh)}h-1.2Z`;
   const cupola =
     `M${r1(x - w3 / 2 - 2)} ${r1(P.y - lh / 2)}a${r1(w3 / 2 + 2)} ${r1(lh * 0.6)} 0 0 1 ${r1(w3 + 4)} 0Z` +
     `M${r1(x - 0.8)} ${r1(P.y - lh / 2 - lh * 0.6 - 7)}h1.6v8h-1.6Z`;
@@ -344,7 +355,8 @@ function buildLighthouse(
     slits,
     shield,
     cross,
-    lantern: { x: x - w3 / 2, y: P.y - lh / 2, width: w3, height: lh },
+    lantern: { x: lx, y: ly, width: w3, height: lh },
+    frame,
     cupola,
     rock,
   };
@@ -452,6 +464,7 @@ export const HARBOR_COLORS = {
   shield: "#f4efe4",
   cross: "#d2373c",
   lantern: "#ffe7b0",
+  lanternFrame: "rgba(122,98,60,0.45)",
   cupola: "#9aa0b8",
 } as const;
 
@@ -547,6 +560,7 @@ ${column}
 <path d="${tower.shield}" fill="${c.shield}"/>
 <path d="${tower.cross}" fill="${c.cross}"/>
 <rect x="${r1(tower.lantern.x)}" y="${r1(tower.lantern.y)}" width="${r1(tower.lantern.width)}" height="${r1(tower.lantern.height)}" fill="${c.lantern}"/>
+<path d="${tower.frame}" fill="${c.lanternFrame}"/>
 <path d="${tower.cupola}" fill="${c.cupola}"/>
 <circle cx="${r1(P.x)}" cy="${r1(P.y)}" r="70" fill="url(#halo)"/>
 </svg>`;

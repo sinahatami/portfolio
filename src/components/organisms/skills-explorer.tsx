@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Button, Icon, TextLink } from "@/components/atoms";
 import type { RankedSkill } from "@/lib/skills";
 import { cn } from "@/lib/utils";
@@ -20,16 +20,26 @@ const plural = (count: number, word: string) =>
 /** How brightly a window burns: a skill used in more places burns brighter. */
 const glow = (count: number) => (count >= 6 ? 3 : count >= 3 ? 2 : 1);
 
+/** When each window switches on, scattered so they don't light in order. */
+const switchOnDelay = (index: number) => Math.round(((index * 7919) % 97) * 11);
+
+/** The last window's delay, plus its flicker, plus a moment. */
+const LIGHTS_MS = 96 * 11 + 600 + 150;
+
+/** Each level's window style (`.window-1` to `.window-3` in globals.css). */
 const WINDOW = {
-  1: "border-[rgb(255_196_110/0.16)] bg-[linear-gradient(180deg,rgb(255_196_110/0.09),rgb(255_150_60/0.03)),#0b1534] text-foreground",
-  2: "border-[rgb(255_196_110/0.42)] bg-[linear-gradient(180deg,rgb(255_196_110/0.3),rgb(255_150_60/0.12)),#0b1534] text-white shadow-[0_0_18px_rgb(255_170_70/0.16)]",
-  3: "border-[#ffd58f] bg-[linear-gradient(180deg,#ffd58f,#f0a54a)] text-[#241500] shadow-[0_0_28px_rgb(255_170_70/0.35)]",
+  1: "window-1",
+  2: "window-2",
+  3: "window-3",
 } as const;
 
 /**
  * Skills as the lit windows of a building at night: each window is a skill,
  * and the more roles and projects used it, the brighter it burns. Choosing
- * one lists that evidence, with links, underneath.
+ * one lists that evidence, with links, underneath. The first time the
+ * windows scroll into view they switch on one by one, like a building at
+ * dusk; with reduced motion, or if they're on screen from the start, they
+ * are simply lit.
  */
 export function SkillsExplorer({
   skills,
@@ -41,14 +51,55 @@ export function SkillsExplorer({
   const limit = initialCount ?? skills.length;
   const shown = expanded ? skills : skills.slice(0, limit);
   const current = skills.find((skill) => skill.name === selected);
+  const list = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    const element = list.current;
+    if (
+      !element ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    let first = true;
+    let timer = 0;
+    // The observer's first report says where the windows start, without
+    // forcing a layout while the page is still loading.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        if (!entry) return;
+        if (first) {
+          first = false;
+          if (entry.isIntersecting) observer.disconnect();
+          else element.dataset["lights"] = "off";
+          return;
+        }
+        if (entry.intersectionRatio < 0.2) return;
+        observer.disconnect();
+        element.dataset["lights"] = "on";
+        // Once every window is on, drop the animation so hover works again.
+        timer = window.setTimeout(() => {
+          element.dataset["lights"] = "lit";
+        }, LIGHTS_MS);
+      },
+      { threshold: [0, 0.2] }
+    );
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   return (
     <div>
       <ul
+        ref={list}
         aria-label="Skills, brighter where used more"
         className="grid grid-cols-[repeat(auto-fill,minmax(9.25rem,1fr))] gap-2"
       >
-        {shown.map((skill) => {
+        {shown.map((skill, index) => {
           const level = glow(skill.count);
           const isSelected = skill.name === selected;
           return (
@@ -58,9 +109,10 @@ export function SkillsExplorer({
                 aria-pressed={isSelected}
                 aria-label={`${skill.name}, ${plural(skill.count, "use")}`}
                 onClick={() => setSelected(skill.name)}
+                style={{ "--on": `${switchOnDelay(index)}ms` } as CSSProperties}
                 className={cn(
-                  "relative isolate flex min-h-16 w-full items-end justify-between gap-2 rounded-[2px] border px-3 py-2.5 text-left text-[0.9375rem] leading-tight transition-[filter,box-shadow] duration-300 hover:brightness-125",
-                  "before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-px before:bg-[rgb(4_9_23/0.35)]",
+                  "skill-window relative isolate flex min-h-16 w-full items-end justify-between gap-2 rounded-[2px] border px-3 py-2.5 text-left text-[0.9375rem] leading-tight transition-[filter,box-shadow] duration-300 hover:brightness-125",
+                  "before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-px before:bg-[var(--mullion)]",
                   WINDOW[level],
                   isSelected &&
                     "shadow-[0_0_0_2px_var(--color-lamp),0_0_36px_4px_rgb(255_180_80/0.45)]"

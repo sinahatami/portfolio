@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Container, TextLink } from "@/components/atoms";
+import { CopyButton } from "@/components/molecules";
 import { PostList } from "@/components/organisms/post-list";
 import type { PostSummary } from "@/domain/blog";
 import { formatIsoDate } from "@/lib/dates";
@@ -59,6 +60,14 @@ export function ArticleLayout({
                 {post.tags.join(", ")}
               </p>
             ) : null}
+            <p className="mt-5" data-print="hide">
+              <CopyButton
+                value={`/blog/${post.slug}`}
+                label="Copy link"
+                confirmation="Link to the article copied"
+                icon="link"
+              />
+            </p>
           </aside>
           <div className="max-w-[68ch] min-w-0">{children}</div>
         </div>

@@ -42,7 +42,7 @@ export function ChoiceChips<T extends string>({
               "inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[0.9375rem] transition-colors",
               selected
                 ? "border-lamp bg-lamp text-primary-foreground"
-                : "border-border text-muted-foreground hover:text-foreground hover:border-[#34457a]"
+                : "border-border text-muted-foreground hover:text-foreground hover:border-border-strong"
             )}
           >
             {option.label}

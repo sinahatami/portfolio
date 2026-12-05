@@ -36,6 +36,29 @@ describe("buildHarbor", () => {
     expect(buildHarbor(input)).toEqual(buildHarbor(input));
   });
 
+  it("seats the lantern room on the upper terrace", () => {
+    // Short and tall towers: the gap used to open as the tower grew.
+    for (const [water, lightY] of [
+      [500, 260],
+      [729, 330],
+      [890, 250],
+    ] as const) {
+      const { lighthouse } = buildHarbor({
+        ...input,
+        water,
+        light: { x: input.light.x, y: lightY },
+      });
+      // The terraces' merlons start at each terrace's top; the highest is
+      // the upper terrace, which the lantern must stand on.
+      const tops = [...lighthouse.crenels.matchAll(/M[\d.]+ ([\d.]+)/g)].map(
+        (match) => Number(match[1])
+      );
+      const terrace = Math.min(...tops);
+      const { y, height: tall } = lighthouse.lantern;
+      expect(Math.abs(terrace - (y + tall))).toBeLessThanOrEqual(1);
+    }
+  });
+
   it("puts the lantern on the light point", () => {
     const { lantern } = buildHarbor(input).lighthouse;
     expect(lantern.x + lantern.width / 2).toBeCloseTo(input.light.x);

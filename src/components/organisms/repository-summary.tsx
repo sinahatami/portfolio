@@ -24,7 +24,7 @@ export function RepositorySummary({
     activity?.languages.reduce((sum, language) => sum + language.repos, 0) ?? 0;
 
   return (
-    <div className="border-border mt-12 grid gap-x-12 gap-y-5 rounded-[3px] border bg-[linear-gradient(160deg,rgb(16_29_68/0.85),rgb(10_20_48/0.6))] px-6 py-7 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:px-8">
+    <div className="border-border mt-12 grid gap-x-12 gap-y-5 rounded-[3px] border bg-[linear-gradient(160deg,var(--color-panel-from),var(--color-panel-to))] px-6 py-7 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:px-8">
       <div className="min-w-0">
         {activity ? (
           <>

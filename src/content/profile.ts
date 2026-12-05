@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Profile, ProofNote } from "@/domain/portfolio";
 import data from "./data/profile.json";
-import { parseContent, publicFile, slug, text } from "./fields";
+import { parseContent, publicFile, slug, text, timeZone } from "./fields";
 
 /** The editor stores a choice as `{ discriminant, value }`. */
 const proofNote = z
@@ -36,7 +36,7 @@ const profile = z.strictObject({
   proof: z.array(proofNote),
   intro: text,
   description: text,
-  location: z.strictObject({ label: text, mapUrl: z.url() }),
+  location: z.strictObject({ label: text, mapUrl: z.url(), timeZone }),
   availability: z.strictObject({ open: z.boolean(), label: text }),
   photo: z.strictObject({ src: publicFile, alt: text }),
   website: z.url(),

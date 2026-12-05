@@ -68,6 +68,9 @@ test.describe("Home page", () => {
     await expect(
       sheet.getByRole("link", { name: /Open the source code/ })
     ).toHaveAttribute("href", "https://github.com/sinahatami/holdsup");
+    await expect(
+      sheet.getByRole("button", { name: "Copy link" })
+    ).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(sheet).toHaveCount(0);
   });
@@ -125,6 +128,129 @@ test.describe("Home page", () => {
     await expect(form.getByText("Write at least 10 characters.")).toBeVisible();
   });
 
+  test("takes you back to the top from further down", async ({ page }) => {
+    const button = page.getByRole("button", { name: "Back to top" });
+    await expect(button).toBeHidden();
+    await page.locator("#contact").scrollIntoViewIfNeeded();
+    await expect(button).toBeVisible();
+    await button.click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(button).toBeHidden();
+  });
+
+  test("marks how far down the page you are along the header", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      const range = document.documentElement.scrollHeight - innerHeight;
+      window.scrollTo({ top: range / 2, behavior: "instant" });
+    });
+    const line = page.locator(".reading-line");
+    await expect(line).toHaveCSS("opacity", "1");
+    // The line ends where the reader is: halfway down, halfway across.
+    await expect
+      .poll(() =>
+        line.evaluate((el) => el.getBoundingClientRect().right / innerWidth)
+      )
+      .toBeCloseTo(0.5, 1);
+  });
+
+  test("carries a lantern with the mouse, but not on touch screens", async ({
+    page,
+    isMobile,
+  }) => {
+    const ring = page.locator(".lantern-ring");
+    // Wait for the page's scripts, as the lantern only listens once they run.
+    await expect(page.locator("svg[data-scene] path").first()).toBeAttached();
+    if (isMobile) {
+      await page.mouse.move(400, 300);
+      await page.mouse.move(420, 320);
+      await expect(ring).not.toHaveAttribute("data-shown", "true");
+      return;
+    }
+    await expect(async () => {
+      await page.mouse.move(400, 300);
+      await page.mouse.move(420, 320);
+      await expect(ring).toHaveAttribute("data-shown", "true", {
+        timeout: 500,
+      });
+    }).toPass();
+    await page.getByRole("link", { name: "Get in touch" }).first().hover();
+    await expect(ring).toHaveAttribute("data-over", "action");
+  });
+
+  test("switches the skill windows on as they come into view", async ({
+    page,
+  }) => {
+    const windows = page.getByRole("list", {
+      name: "Skills, brighter where used more",
+    });
+    await expect(windows).toHaveAttribute("data-lights", "off");
+    await windows.scrollIntoViewIfNeeded();
+    await expect(windows).toHaveAttribute("data-lights", "lit");
+  });
+
+  test("copies the email address and tells the time in Genoa", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const contact = page.locator("#contact");
+    await contact.scrollIntoViewIfNeeded();
+    await expect(contact).toContainText(/It's \d{2}:\d{2} in Genoa\./);
+    const mailto = await contact
+      .locator('a[href^="mailto:"]')
+      .first()
+      .getAttribute("href");
+    await contact.getByRole("button", { name: "Copy email address" }).click();
+    await expect(page.getByText("Email address copied")).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      mailto?.replace("mailto:", "")
+    );
+  });
+
+  test("switches to day and back, and remembers the choice", async ({
+    page,
+  }) => {
+    const html = page.locator("html");
+    // The sky's top-left pixel: deep night, or the pale morning.
+    const skyBrightness = () =>
+      page
+        .locator("canvas[data-scene]")
+        .first()
+        .evaluate((canvas) => {
+          const [r = 0, g = 0, b = 0] =
+            (canvas as HTMLCanvasElement)
+              .getContext("2d")
+              ?.getImageData(4, 4, 1, 1).data ?? [];
+          return r + g + b;
+        });
+    await expect(page.locator("svg[data-scene] path").first()).toBeAttached();
+    await expect(html).toHaveAttribute("data-theme", "dark");
+    expect(await skyBrightness()).toBeLessThan(120);
+
+    await page.getByRole("button", { name: "Switch to day" }).click();
+    await expect(html).toHaveAttribute("data-theme", "light");
+    await expect.poll(skyBrightness).toBeGreaterThan(500);
+
+    await page.reload();
+    await expect(html).toHaveAttribute("data-theme", "light");
+    await page.getByRole("button", { name: "Switch to night" }).click();
+    await expect(html).toHaveAttribute("data-theme", "dark");
+  });
+
+  test("names controls and sources in tooltips", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Tooltips follow a mouse or the keyboard");
+    const tooltip = page.getByRole("tooltip");
+    await page.getByRole("button", { name: "Switch to day" }).hover();
+    await expect(tooltip).toHaveText("Switch to day");
+    await page.keyboard.press("Escape");
+    await expect(tooltip).toHaveCount(0);
+
+    await page.getByRole("link", { name: "Note 1" }).hover();
+    await expect(tooltip).toHaveText(/^Source: /);
+  });
+
   test("opens and closes the command menu with the keyboard", async ({
     page,
     isMobile,
@@ -171,6 +297,7 @@ test("an article links back to the index and to more writing", async ({
   ).toHaveAttribute("href", "/blog");
   const more = page.getByRole("region", { name: "More writing" });
   await expect(more.getByRole("heading", { level: 3 })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Copy link" })).toBeVisible();
 });
 
 test("a missing page names the address and offers ways on", async ({

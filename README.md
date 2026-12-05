@@ -12,19 +12,22 @@ Personal site of Sina Hatami, software engineer and data scientist in Genoa, Ita
 - **Genoa at night**: the home page opens on the city seen from the sea, drawn in code: the old town climbing the hill, the port's cranes, the Matitone tower and the Lanterna lighthouse on its rock. The lighthouse beam turns all the time; it lights the name as it crosses the city and flashes as it faces you, and the windows' light lies on the water.
 - **Sourced headline**: each claim in the opening line carries a numbered note, and the notes underneath give the evidence: the role, the projects, or a sentence quoted from a recommendation letter.
 - **Work**: roles and degrees as rows, newest first, under a timeline with a lane each for industry, research and study. Pointing at a row lights its period on the timeline, so overlaps and gaps are visible at a glance.
-- **Projects**: every public repository as a card, joined with live GitHub data (primary language, last update) and filterable by area: web, machine learning, data and signals, systems and XR. Each title opens the full story in a side sheet. A summary of all public repositories by language closes the section.
-- **Skills as evidence**: the lit windows of a building at night. Each skill is a window, and the more roles and projects used it, the brighter it burns; choosing one lists those roles and projects with links. Nothing is self-rated; it all comes from the content.
+- **Projects**: every public repository as a card, joined with live GitHub data (primary language, last update) and filterable by area: web, machine learning, data and signals, systems and XR. Each title opens the full story in a side sheet, with a link to copy and share. A summary of all public repositories by language closes the section.
+- **Skills as evidence**: the lit windows of a building at night. Each skill is a window, and the more roles and projects used it, the brighter it burns; choosing one lists those roles and projects with links. The windows switch on one by one the first time they come into view. Nothing is self-rated; it all comes from the content.
 - **References**: recommendation letters quoted verbatim, with the PDF originals.
-- **Writing**: articles written in Markdown, at `/blog`.
-- **Contact**: a validated form backed by a rate-limited server action and Resend. It emails only the owner's inbox, and a hidden trap field drops bot submissions.
+- **Writing**: articles written in Markdown, at `/blog`, each with a link to copy.
+- **Contact**: the email address with a button to copy it, the time in Genoa right now, and a validated form backed by a rate-limited server action and Resend. It emails only the owner's inbox, and a hidden trap field drops bot submissions.
+- **Finding your way**: a thread of lamp light along the header shows how far down the page you are, a button takes you back to the top, and with a mouse a lantern goes with the pointer: a soft pool of light behind the page and a ring that opens over links and buttons.
+- **Night or day**: Genoa at night by default, or the same harbour in daylight, chosen with the switch in the header (or the command menu, or by voice). The choice is remembered and applied before the page paints.
 - **Command palette** (`⌘K` / `Ctrl+K`) and **voice control**, both driven by one command registry.
+- **Tooltips** on icon-only controls, and on the headline's note markers, which name their source.
 - A print stylesheet for a résumé printout, reduced-motion support, and keyboard and screen-reader support.
 
 ## Design system: "Lanterna"
 
 The Lanterna has guided ships into Genoa since the twelfth century, and the site is the city at night, seen from the sea. The scene at the top is a canvas sky with the beam, an SVG town generated from a seed (the same on every visit and at every size), and the name as real text with a lit copy over it that shows only inside the beam, through a CSS mask the scene moves as the beam turns. It runs only while it's on screen and draws one still frame for reduced motion. The social image is the same scene, frozen, rendered at build time.
 
-Light means attention: lamp amber marks the current section, focus, hover, the headline's note markers and the sweep of light that crosses a row or card when you point at it, always from the right, where the lighthouse stands. Green is the harbour light beside "Open to new roles", nothing else.
+Light means attention: lamp amber marks the current section, focus, hover, the headline's note markers and the sweep of light that crosses a row or card when you point at it, always from the right, where the lighthouse stands. With a mouse, the pointer carries a lantern of its own, and a thread of lamp light along the header marks how far down the page you are. Green is the harbour light beside "Open to new roles", nothing else.
 
 | Token      | Value     | Use                                                       |
 | ---------- | --------- | --------------------------------------------------------- |
@@ -36,7 +39,7 @@ Light means attention: lamp amber marks the current section, focus, hover, the h
 | Lamp       | `#ffb547` | Buttons, focus, the active section, note markers, windows |
 | Harbour    | `#45e0a0` | The availability light                                    |
 
-The display face is **Bodoni Moda**, a revival of Bodoni's Italian didone, with its optical-size axis held low on the name so the hairlines survive at 230px; text is set in **Jost**, and code in **JetBrains Mono**. The icon is the lighthouse on its rock, lit, on a night tile. All tokens live in [`src/app/globals.css`](src/app/globals.css); the scene's geometry and the beam are in [`src/lib/harbor.ts`](src/lib/harbor.ts).
+The display face is **Bodoni Moda**, a revival of Bodoni's Italian didone, with its optical-size axis held low on the name so the hairlines survive at 230px; text is set in **Jost**, and code in **JetBrains Mono**. Every display style pins a low optical size, so the hairlines hold on ordinary screens. The icon is the monogram "SH" in Bodoni with a lit amber full stop, on a night tile. By day the night becomes the ink: pale pages, navy text, a deeper amber, and the harbour drawn in daylight. All tokens live in [`src/app/globals.css`](src/app/globals.css); the scene's geometry and the beam are in [`src/lib/harbor.ts`](src/lib/harbor.ts).
 
 ## Architecture
 
@@ -45,8 +48,8 @@ src/
 ├── app/                 Routes (Next.js App Router) — the "pages" of atomic design
 ├── components/
 │   ├── atoms/           Button, Input, Icon, TextLink, Kbd…
-│   ├── molecules/       FormField, PeriodLabel, ChoiceChips, Availability…
-│   ├── organisms/       Hero, HarborScene, CareerTable, ProjectIndex, SkillsExplorer, ContactForm, CommandPalette…
+│   ├── molecules/       FormField, PeriodLabel, ChoiceChips, Availability, CopyButton, LocalTime…
+│   ├── organisms/       Hero, HarborScene, CareerTable, ProjectIndex, SkillsExplorer, ContactForm, CommandPalette, LanternCursor, BackToTop…
 │   ├── templates/       SiteShell, PageSection, PageIntro, ArticleLayout, StatusLayout
 │   └── providers/       Command-center context
 ├── content/             Site content: data/*.json and posts/*.md (edited at /keystatic), loaded and checked with zod
@@ -56,7 +59,7 @@ src/
 │   └── container.ts     Composition root — the only place concrete adapters are chosen
 ├── actions/             Server actions (thin HTTP adapters over use cases)
 ├── emails/              React Email template for the inbox notification
-├── hooks/               Client hooks (scroll spy, speech recognition…)
+├── hooks/               Client hooks (scroll spy, scroll progress, speech recognition…)
 └── config/              Navigation, site settings, environment access
 ```
 

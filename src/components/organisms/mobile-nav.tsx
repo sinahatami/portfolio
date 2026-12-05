@@ -28,8 +28,8 @@ export function MobileNav({ items, isActive }: MobileNavProps) {
         </Button>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] md:hidden" />
-        <Dialog.Content className="bg-night-0/95 fixed inset-x-0 top-0 z-50 border-b border-white/[0.06] px-5 pt-4 pb-8 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.8)] backdrop-blur-md md:hidden">
+        <Dialog.Overlay className="bg-scrim fixed inset-0 z-50 backdrop-blur-[2px] md:hidden" />
+        <Dialog.Content className="bg-night-0/95 border-hairline fixed inset-x-0 top-0 z-50 border-b px-5 pt-4 pb-8 shadow-[0_30px_80px_-20px_var(--color-shadow)] backdrop-blur-md md:hidden">
           <div className="flex items-center justify-between">
             <Dialog.Title className="text-muted-foreground text-sm">
               Menu

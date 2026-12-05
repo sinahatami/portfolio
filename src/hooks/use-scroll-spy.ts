@@ -26,7 +26,18 @@ export function useScrollSpy(ids: readonly string[], enabled = true) {
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActiveId(visible[0].target.id);
+        if (visible[0]) {
+          setActiveId(visible[0].target.id);
+          return;
+        }
+        // Back above the first section (at the top of the page, say),
+        // nothing is current any more.
+        const first = elements[0];
+        if (
+          first &&
+          first.getBoundingClientRect().top > window.innerHeight * 0.3
+        )
+          setActiveId(null);
       },
       { rootMargin: "-30% 0px -60% 0px" }
     );

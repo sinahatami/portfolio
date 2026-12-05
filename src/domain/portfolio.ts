@@ -68,7 +68,7 @@ export interface Profile {
   intro: string;
   /** Plain-text description used for SEO and social cards. */
   description: string;
-  location: { label: string; mapUrl: string };
+  location: { label: string; mapUrl: string; timeZone: string };
   availability: { open: boolean; label: string };
   photo: { src: string; alt: string };
   website: string;

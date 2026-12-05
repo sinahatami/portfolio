@@ -15,7 +15,7 @@ interface SiteFooterProps {
 export function SiteFooter({ profile, version, year }: SiteFooterProps) {
   return (
     <footer
-      className="relative mt-28 bg-gradient-to-b from-transparent to-[#060c22] to-70% md:mt-40"
+      className="to-footer relative mt-28 bg-gradient-to-b from-transparent to-70% md:mt-40"
       data-print="hide"
     >
       <div

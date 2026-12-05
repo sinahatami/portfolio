@@ -32,6 +32,23 @@ export function buildCommands(
 
   const actions: AppCommand[] = [
     {
+      id: "back-to-top",
+      label: "Back to top",
+      group: "Go to",
+      icon: "arrow-up",
+      keywords: ["top", "start", "scroll up", "beginning"],
+      voicePhrases: [
+        "back to top",
+        "back to the top",
+        "go to top",
+        "go to the top",
+        "scroll to top",
+        "scroll to the top",
+        "top of the page",
+      ],
+      run: env.scrollToTop,
+    },
+    {
       id: "read-writing",
       label: "Read the blog",
       group: "Go to",
@@ -68,6 +85,23 @@ export function buildCommands(
       run: env.print,
     },
   ];
+
+  const day = env.theme === "light";
+  actions.push({
+    id: "toggle-theme",
+    label: day ? "Switch to night" : "Switch to day",
+    group: "Actions",
+    icon: day ? "moon" : "sun",
+    keywords: ["theme", "light", "dark", "day", "night", "mode"],
+    voicePhrases: [
+      "switch theme",
+      "change theme",
+      day ? "switch to night" : "switch to day",
+      day ? "night mode" : "day mode",
+      day ? "dark mode" : "light mode",
+    ],
+    run: env.toggleTheme,
+  });
 
   if (env.voiceSupported) {
     actions.push({

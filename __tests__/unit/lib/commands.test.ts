@@ -11,10 +11,13 @@ function createEnv(
 ): CommandEnvironment {
   return {
     navigate: vi.fn(),
+    scrollToTop: vi.fn(),
     openExternal: vi.fn(),
     copyText: vi.fn(),
     print: vi.fn(),
+    toggleTheme: vi.fn(),
     toggleVoice: vi.fn(),
+    theme: "dark",
     isListening: false,
     voiceSupported: true,
     ...overrides,
@@ -63,6 +66,20 @@ describe("buildCommands", () => {
       PROFILE.email,
       expect.any(String)
     );
+    commands.find((c) => c.id === "back-to-top")?.run();
+    expect(env.scrollToTop).toHaveBeenCalledOnce();
+    commands.find((c) => c.id === "toggle-theme")?.run();
+    expect(env.toggleTheme).toHaveBeenCalledOnce();
+  });
+
+  it("names the theme command after where it goes", () => {
+    const label = (theme: "dark" | "light") =>
+      buildCommands(createEnv({ theme }), {
+        sections: HOME_SECTIONS,
+        profile: PROFILE,
+      }).find((c) => c.id === "toggle-theme")?.label;
+    expect(label("dark")).toBe("Switch to day");
+    expect(label("light")).toBe("Switch to night");
   });
 });
 
@@ -78,6 +95,9 @@ describe("matchVoiceCommand", () => {
     ["contact me", "go-contact"],
     ["can you copy email", "copy-email"],
     ["Print resume!", "print"],
+    ["take me back to the top", "back-to-top"],
+    ["scroll to top", "back-to-top"],
+    ["switch to day please", "toggle-theme"],
     ["open GitHub", "open-github"],
   ])("“%s” → %s", (transcript, id) => {
     expect(matchVoiceCommand(transcript, commands)?.id).toBe(id);

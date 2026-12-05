@@ -25,10 +25,14 @@ export interface AppCommand {
  */
 export interface CommandEnvironment {
   navigate(href: string): void;
+  scrollToTop(): void;
   openExternal(url: string): void;
   copyText(text: string, confirmation: string): void;
   print(): void;
+  toggleTheme(): void;
   toggleVoice(): void;
+  /** The theme now, so the theme command can say where it goes. */
+  theme: "dark" | "light";
   isListening: boolean;
   voiceSupported: boolean;
 }

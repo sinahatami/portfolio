@@ -54,7 +54,7 @@ export function CareerTable({ stops, now }: CareerTableProps) {
             className="grid h-[1.875rem] grid-cols-[7rem_minmax(0,1fr)] items-center"
           >
             <span className="text-dim text-[0.8125rem]">{lane.label}</span>
-            <div className="relative h-full border-b border-dashed border-[rgb(163_174_203/0.12)]">
+            <div className="border-hairline-strong relative h-full border-b border-dashed">
               {stops
                 .filter((stop) => stop.lane === lane.id)
                 .map((stop) => {
@@ -66,8 +66,8 @@ export function CareerTable({ stops, now }: CareerTableProps) {
                       className={cn(
                         "absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full transition-[opacity,box-shadow,background] duration-300",
                         lit
-                          ? "bg-[linear-gradient(90deg,var(--color-lamp),#fff1d2)] shadow-[0_0_22px_4px_rgb(255_181_71/0.6)]"
-                          : "bg-[linear-gradient(90deg,rgb(255_181_71/0.35),rgb(255_220_160/0.7))] shadow-[0_0_10px_rgb(255_181_71/0.25)]",
+                          ? "bg-[image:var(--bar-lit)] shadow-[var(--bar-lit-glow)]"
+                          : "bg-[image:var(--bar)] shadow-[var(--bar-glow)]",
                         focused && !lit && "opacity-30"
                       )}
                       style={{

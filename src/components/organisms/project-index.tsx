@@ -3,7 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useState } from "react";
 import { Button, Icon, TextLink } from "@/components/atoms";
-import { ChoiceChips, EmptyState } from "@/components/molecules";
+import { ChoiceChips, CopyButton, EmptyState } from "@/components/molecules";
 import type { YearMonth } from "@/domain/portfolio";
 import { formatYearMonth } from "@/lib/dates";
 import {
@@ -150,7 +150,7 @@ function ProjectCard({
       className={cn(
         "flex h-full flex-col gap-3.5 px-6 py-7 md:px-7 md:py-8",
         featured &&
-          "bg-[linear-gradient(160deg,rgb(16_29_68/0.9),transparent_60%)]"
+          "bg-[linear-gradient(160deg,var(--color-card-tint),transparent_60%)]"
       )}
     >
       <p className="text-lamp-soft text-[0.8125rem] tracking-[0.02em]">
@@ -230,8 +230,8 @@ function ProjectSheet({
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-[rgb(2_5_14/0.6)] backdrop-blur-[3px] motion-safe:animate-[fade-in_0.3s_ease-out]" />
-        <Dialog.Content className="bg-night-1 border-border fixed inset-y-0 right-0 z-50 w-full max-w-[40rem] overflow-y-auto border-l px-6 pt-6 pb-12 shadow-[-40px_0_120px_rgb(0_0_0/0.55)] focus:outline-none motion-safe:animate-[sheet-in_0.45s_cubic-bezier(0.2,0.8,0.2,1)] sm:px-12 sm:pt-9">
+        <Dialog.Overlay className="bg-scrim fixed inset-0 z-50 backdrop-blur-[3px] motion-safe:animate-[fade-in_0.3s_ease-out]" />
+        <Dialog.Content className="bg-night-1 border-border fixed inset-y-0 right-0 z-50 w-full max-w-[40rem] overflow-y-auto border-l px-6 pt-6 pb-12 shadow-[-40px_0_120px_var(--color-shadow)] focus:outline-none motion-safe:animate-[sheet-in_0.45s_cubic-bezier(0.2,0.8,0.2,1)] sm:px-12 sm:pt-9">
           {project ? (
             <>
               <div className="flex justify-end">
@@ -284,6 +284,12 @@ function ProjectSheet({
                 {project.liveUrl ? (
                   <TextLink href={project.liveUrl}>Open the live site</TextLink>
                 ) : null}
+                <CopyButton
+                  value={`/#project-${project.id}`}
+                  label="Copy link"
+                  confirmation="Link to the project copied"
+                  icon="link"
+                />
               </div>
             </>
           ) : null}

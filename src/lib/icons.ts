@@ -1,6 +1,7 @@
 import {
   ArrowDown,
   ArrowLeft,
+  ArrowUp,
   ArrowUpRight,
   BookOpen,
   Check,
@@ -10,6 +11,7 @@ import {
   FileText,
   Github,
   Hash,
+  Link2,
   Linkedin,
   LoaderCircle,
   Mail,
@@ -17,10 +19,12 @@ import {
   Menu,
   Mic,
   MicOff,
+  Moon,
   Printer,
   RotateCcw,
   Search,
   Star,
+  Sun,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -33,6 +37,7 @@ import {
 export const ICONS = {
   "arrow-down": ArrowDown,
   "arrow-left": ArrowLeft,
+  "arrow-up": ArrowUp,
   "arrow-up-right": ArrowUpRight,
   book: BookOpen,
   check: Check,
@@ -42,6 +47,7 @@ export const ICONS = {
   file: FileText,
   github: Github,
   hash: Hash,
+  link: Link2,
   linkedin: Linkedin,
   loader: LoaderCircle,
   mail: Mail,
@@ -49,10 +55,12 @@ export const ICONS = {
   menu: Menu,
   mic: Mic,
   "mic-off": MicOff,
+  moon: Moon,
   printer: Printer,
   reset: RotateCcw,
   search: Search,
   star: Star,
+  sun: Sun,
   x: X,
 } satisfies Record<string, LucideIcon>;
 
